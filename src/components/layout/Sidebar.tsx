@@ -1,0 +1,122 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import {
+  Home,
+  Users,
+  ShoppingBag,
+  FileText,
+  CheckSquare,
+  BarChart3,
+  Settings,
+  LogOut,
+  Package,
+} from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+import { MidyxLogo } from '@/components/brand/MidyxLogo'
+import type { UserProfile } from '@/types/database'
+
+interface SidebarProps {
+  profile: UserProfile
+}
+
+const ROLE_LABELS: Record<UserProfile['role'], string> = {
+  vendedor: 'Vendedor(a)',
+  gestor: 'Gestor(a) Comercial',
+  admin: 'Administrador(a)',
+}
+
+export function Sidebar({ profile }: SidebarProps) {
+  const pathname = usePathname()
+  const router = useRouter()
+
+  const navItems = [
+    { label: 'Início', href: '/', icon: Home, roles: ['vendedor', 'gestor', 'admin'] },
+    { label: 'Clientes', href: '/clientes', icon: Users, roles: ['vendedor', 'gestor', 'admin'] },
+    { label: 'Propostas', href: '/propostas', icon: FileText, roles: ['vendedor', 'gestor', 'admin'] },
+    { label: 'Vendas', href: '/vendas', icon: ShoppingBag, roles: ['vendedor', 'gestor', 'admin'] },
+    { label: 'Catálogo', href: '/catalogo', icon: Package, roles: ['vendedor', 'gestor', 'admin'] },
+    { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, roles: ['vendedor', 'gestor', 'admin'] },
+    { label: 'Relatórios', href: '/relatorios', icon: BarChart3, roles: ['vendedor', 'gestor', 'admin'] },
+    { label: 'Configurações', href: '/configuracoes', icon: Settings, roles: ['gestor', 'admin'] },
+  ].filter((item) => item.roles.includes(profile.role))
+
+  async function handleSignOut() {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    router.push('/login')
+    router.refresh()
+  }
+
+  const initials = profile.full_name
+    .split(' ')
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase()
+
+  return (
+    <aside className="fixed inset-y-0 left-0 z-30 w-64 bg-[#13121D] border-r border-[#1E1C2E] flex flex-col justify-between select-none">
+      {/* Topo: Logo + Menu */}
+      <div>
+        <div className="h-20 px-6 flex items-center justify-between border-b border-[#1E1C2E]/70">
+          <Link
+            href="/"
+            title="Ir para o Início"
+            className="hover:opacity-90 transition cursor-pointer"
+          >
+            <MidyxLogo size="md" />
+          </Link>
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#7C3AED]/15 text-[#A855F7] border border-[#7C3AED]/30">
+            Filtramax
+          </span>
+        </div>
+
+        <nav className="p-4 space-y-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const isActive =
+              item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  isActive
+                    ? 'bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-lg shadow-[#7C3AED]/25'
+                    : 'text-[#94A3B8] hover:text-white hover:bg-[#1A1829]'
+                }`}
+              >
+                <Icon className={`w-[18px] h-[18px] ${isActive ? 'text-white' : 'text-[#94A3B8]'}`} />
+                <span>{item.label}</span>
+              </Link>
+            )
+          })}
+        </nav>
+      </div>
+
+      {/* Rodapé: Perfil + Sair */}
+      <div className="p-4 border-t border-[#1E1C2E] bg-[#0F0E17]/60">
+        <div className="flex items-center gap-3 px-2 py-2">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#7C3AED] to-[#6366F1] flex items-center justify-center text-xs font-bold text-white shrink-0">
+            {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-white truncate">{profile.full_name}</p>
+            <p className="text-xs text-[#94A3B8] truncate">{ROLE_LABELS[profile.role]}</p>
+          </div>
+        </div>
+
+        <button
+          onClick={handleSignOut}
+          className="mt-2 w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-[#94A3B8] hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+  )
+}

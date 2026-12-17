@@ -1,0 +1,1030 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import {
+  ArrowLeft,
+  Building2,
+  MapPin,
+  Phone,
+  Mail,
+  Calendar,
+  FileText,
+  ShoppingBag,
+  Users,
+  Plus,
+  Send,
+  Edit3,
+  Check,
+  X,
+  Trash2,
+  Clock,
+  MessageSquare,
+  PhoneCall,
+  Briefcase,
+  Loader2,
+  Pencil,
+} from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+import { formatCurrency, formatShortDate } from '@/lib/utils/format'
+import { formatCNPJ, formatPhone } from '@/lib/utils/masks'
+import {
+  KANBAN_STAGES,
+  SEGMENT_LABELS,
+  type ClientRecord,
+} from '@/types/client'
+import type { ClientSegment, KanbanStage, UserProfile } from '@/types/database'
+
+export interface ContactItem {
+  id: string
+  client_id: string
+  name: string
+  role: string | null
+  phone: string | null
+  email: string | null
+  is_primary: boolean
+}
+
+export interface TimelineItem {
+  id: string
+  client_id: string
+  event_type: string
+  description: string
+  created_at: string
+  profiles?: { full_name: string } | { full_name: string }[] | null
+}
+
+export interface ClientQuoteSummary {
+  id: string
+  quote_number: number
+  status: string
+  total_amount: number
+  created_at: string
+}
+
+export interface ClientSaleSummary {
+  id: string
+  sale_number: number
+  status: string
+  total_amount: number
+  closed_at: string
+}
+
+interface ClientProfile360Props {
+  initialClient: ClientRecord
+  initialContacts: ContactItem[]
+  initialTimeline: TimelineItem[]
+  quotes: ClientQuoteSummary[]
+  sales: ClientSaleSummary[]
+  currentUser: UserProfile
+}
+
+const EVENT_TYPE_META: Record<
+  string,
+  { label: string; icon: typeof MessageSquare; badgeClass: string }
+> = {
+  nota: {
+    label: 'Anotação',
+    icon: MessageSquare,
+    badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+  },
+  ligacao: {
+    label: 'Ligação',
+    icon: PhoneCall,
+    badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+  },
+  visita: {
+    label: 'Visita Técnica',
+    icon: Briefcase,
+    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+  },
+  mudanca_etapa: {
+    label: 'Cadência',
+    icon: Clock,
+    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  },
+  criacao: {
+    label: 'Cadastro',
+    icon: Building2,
+    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  },
+  venda_fechada: {
+    label: 'Venda Fechada',
+    icon: ShoppingBag,
+    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  },
+}
+
+export function ClientProfile360({
+  initialClient,
+  initialContacts,
+  initialTimeline,
+  quotes,
+  sales,
+  currentUser,
+}: ClientProfile360Props) {
+  const [client, setClient] = useState<ClientRecord>(initialClient)
+  const [contacts, setContacts] = useState<ContactItem[]>(initialContacts)
+  const [timeline, setTimeline] = useState<TimelineItem[]>(initialTimeline)
+
+  // Estado de edição dos dados da empresa
+  const [isEditing, setIsEditing] = useState(false)
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editForm, setEditForm] = useState({
+    company_name: initialClient.company_name,
+    trade_name: initialClient.trade_name ?? '',
+    cnpj: initialClient.cnpj ?? '',
+    segment: initialClient.segment,
+    phone: initialClient.phone ?? '',
+    email: initialClient.email ?? '',
+    city: initialClient.city ?? '',
+    state: initialClient.state ?? '',
+    next_follow_up: initialClient.next_follow_up
+      ? initialClient.next_follow_up.slice(0, 10)
+      : '',
+    notes: initialClient.notes ?? '',
+  })
+
+  // Estado para novo registro na timeline
+  const [eventType, setEventType] = useState<'nota' | 'ligacao' | 'visita'>(
+    'ligacao'
+  )
+  const [eventDescription, setEventDescription] = useState('')
+  const [postingEvent, setPostingEvent] = useState(false)
+
+  // Estado para novo contato decisor
+  const [showNewContact, setShowNewContact] = useState(false)
+  const [newContact, setNewContact] = useState({
+    name: '',
+    role: '',
+    phone: '',
+    email: '',
+  })
+  const [savingContact, setSavingContact] = useState(false)
+
+  // Estado para edição de contato decisor existente
+  const [editingContactId, setEditingContactId] = useState<string | null>(null)
+  const [editContactForm, setEditContactForm] = useState({
+    name: '',
+    role: '',
+    phone: '',
+    email: '',
+  })
+  const [updatingContact, setUpdatingContact] = useState(false)
+
+  const totalPurchased = sales
+    .filter((s) => s.status !== 'cancelado')
+    .reduce((acc, s) => acc + Number(s.total_amount ?? 0), 0)
+
+  async function handleStageChange(newStage: KanbanStage) {
+    if (newStage === client.kanban_stage) return
+    const previous = client.kanban_stage
+    setClient((prev) => ({ ...prev, kanban_stage: newStage }))
+
+    const supabase = createClient()
+    const { error } = await supabase
+      .from('clients')
+      .update({ kanban_stage: newStage })
+      .eq('id', client.id)
+
+    if (error) {
+      setClient((prev) => ({ ...prev, kanban_stage: previous }))
+      return
+    }
+
+    const previousLabel =
+      KANBAN_STAGES.find((st) => st.key === previous)?.label ?? previous
+    const nextLabel =
+      KANBAN_STAGES.find((st) => st.key === newStage)?.label ?? newStage
+
+    await supabase.from('client_timeline').insert({
+      client_id: client.id,
+      user_id: currentUser.id,
+      event_type: 'mudanca_etapa',
+      description: `Cadência alterada de "${previousLabel}" para "${nextLabel}".`,
+    })
+
+    const { data: updatedTimeline } = await supabase
+      .from('client_timeline')
+      .select('*, profiles:user_id(full_name)')
+      .eq('client_id', client.id)
+      .order('created_at', { ascending: false })
+
+    if (updatedTimeline) setTimeline(updatedTimeline as TimelineItem[])
+  }
+
+  async function handleSaveClientEdit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editForm.company_name.trim()) return
+    setSavingEdit(true)
+
+    const supabase = createClient()
+    const payload = {
+      company_name: editForm.company_name.trim(),
+      trade_name: editForm.trade_name.trim() || null,
+      cnpj: editForm.cnpj.trim() || null,
+      segment: editForm.segment,
+      phone: editForm.phone.trim() || null,
+      email: editForm.email.trim() || null,
+      city: editForm.city.trim() || null,
+      state: editForm.state.trim().toUpperCase() || null,
+      next_follow_up: editForm.next_follow_up
+        ? new Date(`${editForm.next_follow_up}T12:00:00`).toISOString()
+        : null,
+      notes: editForm.notes.trim() || null,
+    }
+
+    const { data, error } = await supabase
+      .from('clients')
+      .update(payload)
+      .eq('id', client.id)
+      .select('*, profiles:owner_id(full_name)')
+      .single()
+
+    if (!error && data) {
+      setClient(data as ClientRecord)
+      setIsEditing(false)
+    }
+    setSavingEdit(false)
+  }
+
+  async function handleAddTimelineEvent(e: React.FormEvent) {
+    e.preventDefault()
+    if (!eventDescription.trim()) return
+    setPostingEvent(true)
+
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('client_timeline')
+      .insert({
+        client_id: client.id,
+        user_id: currentUser.id,
+        event_type: eventType,
+        description: eventDescription.trim(),
+      })
+      .select('*, profiles:user_id(full_name)')
+      .single()
+
+    if (!error && data) {
+      setTimeline((prev) => [data as TimelineItem, ...prev])
+      setEventDescription('')
+    }
+    setPostingEvent(false)
+  }
+
+  async function handleAddContact(e: React.FormEvent) {
+    e.preventDefault()
+    if (!newContact.name.trim()) return
+    setSavingContact(true)
+
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('client_contacts')
+      .insert({
+        client_id: client.id,
+        name: newContact.name.trim(),
+        role: newContact.role.trim() || null,
+        phone: newContact.phone.trim() || null,
+        email: newContact.email.trim() || null,
+        is_primary: contacts.length === 0,
+      })
+      .select('*')
+      .single()
+
+    if (!error && data) {
+      setContacts((prev) => [...prev, data as ContactItem])
+      setNewContact({ name: '', role: '', phone: '', email: '' })
+      setShowNewContact(false)
+    }
+    setSavingContact(false)
+  }
+
+  function startEditingContact(contact: ContactItem) {
+    setEditingContactId(contact.id)
+    setEditContactForm({
+      name: contact.name,
+      role: contact.role ?? '',
+      phone: contact.phone ?? '',
+      email: contact.email ?? '',
+    })
+  }
+
+  async function handleUpdateContact(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editingContactId || !editContactForm.name.trim()) return
+    setUpdatingContact(true)
+
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('client_contacts')
+      .update({
+        name: editContactForm.name.trim(),
+        role: editContactForm.role.trim() || null,
+        phone: editContactForm.phone.trim() || null,
+        email: editContactForm.email.trim() || null,
+      })
+      .eq('id', editingContactId)
+      .select('*')
+      .single()
+
+    if (!error && data) {
+      setContacts((prev) =>
+        prev.map((c) => (c.id === editingContactId ? (data as ContactItem) : c))
+      )
+      setEditingContactId(null)
+    }
+    setUpdatingContact(false)
+  }
+
+  async function handleDeleteContact(contactId: string) {
+    const supabase = createClient()
+    const { error } = await supabase
+      .from('client_contacts')
+      .delete()
+      .eq('id', contactId)
+
+    if (!error) {
+      setContacts((prev) => prev.filter((c) => c.id !== contactId))
+      if (editingContactId === contactId) setEditingContactId(null)
+    }
+  }
+
+  const ownerObj = Array.isArray(client.profiles)
+    ? client.profiles[0]
+    : client.profiles
+
+  return (
+    <div className="space-y-6">
+      {/* Navegação Superior */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/clientes"
+          className="inline-flex items-center gap-2 text-sm text-[#94A3B8] hover:text-white transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Voltar para Clientes</span>
+        </Link>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsEditing(!isEditing)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-white transition cursor-pointer"
+          >
+            <Edit3 className="w-3.5 h-3.5 text-[#A855F7]" />
+            <span>{isEditing ? 'Cancelar Edição' : 'Editar Cadastro'}</span>
+          </button>
+
+          <Link
+            href={`/propostas/nova?cliente=${client.id}`}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Nova Proposta</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Cabeçalho Principal da Empresa */}
+      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-[#7C3AED]/15 text-[#A855F7] border border-[#7C3AED]/30">
+                {SEGMENT_LABELS[client.segment] || client.segment}
+              </span>
+              {client.cnpj && (
+                <span className="text-xs text-[#94A3B8]">CNPJ: {client.cnpj}</span>
+              )}
+              {ownerObj?.full_name && (
+                <span className="text-xs text-[#94A3B8]">
+                  • Consultor:{' '}
+                  <strong className="text-slate-200">{ownerObj.full_name}</strong>
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-2xl font-bold text-white">{client.company_name}</h1>
+            {client.trade_name && (
+              <p className="text-sm text-[#94A3B8]">{client.trade_name}</p>
+            )}
+
+            <div className="pt-2 flex flex-wrap items-center gap-5 text-xs text-[#94A3B8]">
+              {client.city && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#7C3AED]" />
+                  {client.city}
+                  {client.state ? `/${client.state}` : ''}
+                </span>
+              )}
+              {client.phone && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-[#7C3AED]" />
+                  {client.phone}
+                </span>
+              )}
+              {client.email && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5 text-[#7C3AED]" />
+                  {client.email}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#7C3AED]" />
+                Follow-up: {formatShortDate(client.next_follow_up)}
+              </span>
+            </div>
+          </div>
+
+          {/* Seletor de Cadência + Resumo Financeiro */}
+          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+            <div>
+              <label className="block text-[11px] font-medium text-[#94A3B8] mb-1 lg:text-right">
+                Cadência Comercial (Kanban)
+              </label>
+              <select
+                value={client.kanban_stage}
+                onChange={(e) => handleStageChange(e.target.value as KanbanStage)}
+                className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm font-medium text-white focus:outline-none focus:border-[#7C3AED]"
+              >
+                {KANBAN_STAGES.map((st) => (
+                  <option key={st.key} value={st.key}>
+                    {st.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="px-4 py-2.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-right">
+              <p className="text-[11px] text-[#94A3B8]">Total Comprado (Histórico)</p>
+              <p className="text-base font-bold text-emerald-400">
+                {formatCurrency(totalPurchased)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Formulário de Edição Inline da Empresa */}
+        {isEditing && (
+          <form
+            onSubmit={handleSaveClientEdit}
+            className="mt-6 pt-6 border-t border-[#1E1C2E] grid grid-cols-1 md:grid-cols-3 gap-4"
+          >
+            <div className="md:col-span-2">
+              <label className="block text-xs text-[#94A3B8] mb-1">Razão Social *</label>
+              <input
+                type="text"
+                required
+                value={editForm.company_name}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, company_name: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#94A3B8] mb-1">CNPJ</label>
+              <input
+                type="text"
+                placeholder="00.000.000/0001-00"
+                value={editForm.cnpj}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, cnpj: formatCNPJ(e.target.value) })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#94A3B8] mb-1">Segmento</label>
+              <select
+                value={editForm.segment}
+                onChange={(e) =>
+                  setEditForm({
+                    ...editForm,
+                    segment: e.target.value as ClientSegment,
+                  })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              >
+                {(Object.keys(SEGMENT_LABELS) as ClientSegment[]).map((seg) => (
+                  <option key={seg} value={seg}>
+                    {SEGMENT_LABELS[seg]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#94A3B8] mb-1">Telefone</label>
+              <input
+                type="text"
+                placeholder="(41) 99999-0000"
+                value={editForm.phone}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, phone: formatPhone(e.target.value) })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#94A3B8] mb-1">E-mail</label>
+              <input
+                type="email"
+                value={editForm.email}
+                onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#94A3B8] mb-1">Cidade</label>
+              <input
+                type="text"
+                value={editForm.city}
+                onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
+                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#94A3B8] mb-1">UF</label>
+              <input
+                type="text"
+                maxLength={2}
+                value={editForm.state}
+                onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
+                className="w-full h-10 px-3 uppercase rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#94A3B8] mb-1">
+                Próximo Follow-up
+              </label>
+              <input
+                type="date"
+                value={editForm.next_follow_up}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, next_follow_up: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <label className="block text-xs text-[#94A3B8] mb-1">
+                Observações Técnicas (Cabines, Filtros, Periodicidade)
+              </label>
+              <textarea
+                rows={2}
+                value={editForm.notes}
+                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                className="w-full p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+              />
+            </div>
+
+            <div className="md:col-span-3 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="px-4 py-2 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-xs font-medium text-[#94A3B8] hover:text-white cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={savingEdit}
+                className="px-4 py-2 rounded-xl bg-[#7C3AED] text-xs font-medium text-white inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {savingEdit ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Check className="w-3.5 h-3.5" />
+                )}
+                <span>Salvar Alterações</span>
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Observações Técnicas */}
+        {!isEditing && client.notes && (
+          <div className="mt-5 pt-4 border-t border-[#1E1C2E]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-1">
+              Perfil Técnico / Equipamentos
+            </p>
+            <p className="text-sm text-slate-200">{client.notes}</p>
+          </div>
+        )}
+      </div>
+
+      {/* Grid Inferior: Timeline (7 cols) + Contatos e Propostas/Vendas (5 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        {/* Coluna Esquerda: Timeline de Relacionamento */}
+        <div className="xl:col-span-7 space-y-5">
+          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+            <h2 className="text-base font-semibold text-white mb-4">
+              Registrar Interação na Timeline
+            </h2>
+
+            <form onSubmit={handleAddTimelineEvent} className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { key: 'ligacao', label: 'Ligação' },
+                  { key: 'visita', label: 'Visita Técnica' },
+                  { key: 'nota', label: 'Anotação Interna' },
+                ].map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() =>
+                      setEventType(opt.key as 'nota' | 'ligacao' | 'visita')
+                    }
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                      eventType === opt.key
+                        ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                        : 'bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E] hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={eventDescription}
+                  onChange={(e) => setEventDescription(e.target.value)}
+                  placeholder="Descreva o contato realizado, necessidade de filtros ou próximo passo..."
+                  className="flex-1 h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                />
+                <button
+                  type="submit"
+                  disabled={postingEvent || !eventDescription.trim()}
+                  className="px-4 h-10 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-xs font-medium text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Registrar</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Histórico Cronológico */}
+            <div className="mt-6 pt-6 border-t border-[#1E1C2E] space-y-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+                Histórico Completo ({timeline.length})
+              </h3>
+
+              {timeline.length === 0 ? (
+                <p className="text-xs text-[#94A3B8] py-4">
+                  Nenhum evento registrado ainda.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {timeline.map((item) => {
+                    const meta =
+                      EVENT_TYPE_META[item.event_type] || EVENT_TYPE_META.nota
+                    const Icon = meta.icon
+                    const authorObj = Array.isArray(item.profiles)
+                      ? item.profiles[0]
+                      : item.profiles
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] flex items-start gap-3"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#13121D] border border-[#1E1C2E] flex items-center justify-center text-[#A855F7] shrink-0 mt-0.5">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span
+                              className={`text-[10px] font-medium px-2 py-0.5 rounded-md border ${meta.badgeClass}`}
+                            >
+                              {meta.label}
+                            </span>
+                            <span className="text-[11px] text-[#94A3B8]">
+                              {formatShortDate(item.created_at)}
+                              {authorObj?.full_name ? ` • ${authorObj.full_name}` : ''}
+                            </span>
+                          </div>
+                          <p className="text-sm text-slate-200 mt-1.5">
+                            {item.description}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Coluna Direita: Contatos Decisores + Propostas + Vendas */}
+        <div className="xl:col-span-5 space-y-6">
+          {/* Card Contatos Decisores */}
+          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#A855F7]" />
+                <h2 className="text-base font-semibold text-white">
+                  Contatos Decisores ({contacts.length})
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowNewContact(!showNewContact)}
+                className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 cursor-pointer"
+              >
+                {showNewContact ? (
+                  <X className="w-3.5 h-3.5" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
+                <span>{showNewContact ? 'Fechar' : 'Adicionar'}</span>
+              </button>
+            </div>
+
+            {/* Formulário de Novo Contato */}
+            {showNewContact && (
+              <form
+                onSubmit={handleAddContact}
+                className="mb-4 p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] space-y-2.5"
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="Nome completo *"
+                  value={newContact.name}
+                  onChange={(e) =>
+                    setNewContact({ ...newContact, name: e.target.value })
+                  }
+                  className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Cargo (Ex: Comprador)"
+                    value={newContact.role}
+                    onChange={(e) =>
+                      setNewContact({ ...newContact, role: e.target.value })
+                    }
+                    className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="(41) 99999-0000"
+                    value={newContact.phone}
+                    onChange={(e) =>
+                      setNewContact({
+                        ...newContact,
+                        phone: formatPhone(e.target.value),
+                      })
+                    }
+                    className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                  />
+                </div>
+                <input
+                  type="email"
+                  placeholder="E-mail direto"
+                  value={newContact.email}
+                  onChange={(e) =>
+                    setNewContact({ ...newContact, email: e.target.value })
+                  }
+                  className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                />
+                <button
+                  type="submit"
+                  disabled={savingContact}
+                  className="w-full h-9 rounded-lg bg-[#7C3AED] text-xs font-medium text-white cursor-pointer"
+                >
+                  {savingContact ? 'Salvando...' : 'Salvar Contato'}
+                </button>
+              </form>
+            )}
+
+            {/* Lista de Contatos (com Edição Inline) */}
+            {contacts.length === 0 ? (
+              <p className="text-xs text-[#94A3B8]">
+                Nenhum comprador ou contato cadastrado ainda.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {contacts.map((c) =>
+                  editingContactId === c.id ? (
+                    <form
+                      key={c.id}
+                      onSubmit={handleUpdateContact}
+                      className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#7C3AED]/60 space-y-2.5"
+                    >
+                      <input
+                        type="text"
+                        required
+                        placeholder="Nome completo *"
+                        value={editContactForm.name}
+                        onChange={(e) =>
+                          setEditContactForm({
+                            ...editContactForm,
+                            name: e.target.value,
+                          })
+                        }
+                        className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Cargo"
+                          value={editContactForm.role}
+                          onChange={(e) =>
+                            setEditContactForm({
+                              ...editContactForm,
+                              role: e.target.value,
+                            })
+                          }
+                          className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="(41) 99999-0000"
+                          value={editContactForm.phone}
+                          onChange={(e) =>
+                            setEditContactForm({
+                              ...editContactForm,
+                              phone: formatPhone(e.target.value),
+                            })
+                          }
+                          className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                        />
+                      </div>
+                      <input
+                        type="email"
+                        placeholder="E-mail direto"
+                        value={editContactForm.email}
+                        onChange={(e) =>
+                          setEditContactForm({
+                            ...editContactForm,
+                            email: e.target.value,
+                          })
+                        }
+                        className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingContactId(null)}
+                          className="px-3 py-1.5 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-[#94A3B8] hover:text-white cursor-pointer"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={updatingContact}
+                          className="px-3 py-1.5 rounded-lg bg-[#7C3AED] text-xs font-medium text-white inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          {updatingContact ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Check className="w-3 h-3" />
+                          )}
+                          <span>Salvar</span>
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div
+                      key={c.id}
+                      className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-white truncate">
+                          {c.name}{' '}
+                          {c.role && (
+                            <span className="text-xs font-normal text-[#94A3B8]">
+                              • {c.role}
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-[#94A3B8] truncate mt-0.5">
+                          {[c.phone, c.email].filter(Boolean).join(' • ') ||
+                            'Sem telefone/e-mail'}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => startEditingContact(c)}
+                          title="Editar contato"
+                          className="text-slate-400 hover:text-[#A855F7] transition cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteContact(c.id)}
+                          title="Remover contato"
+                          className="text-slate-500 hover:text-red-400 transition cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Card Propostas do Cliente */}
+          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#A855F7]" />
+                <h2 className="text-base font-semibold text-white">
+                  Propostas ({quotes.length})
+                </h2>
+              </div>
+              <Link
+                href={`/propostas/nova?cliente=${client.id}`}
+                className="text-xs font-medium text-[#A855F7] hover:text-white"
+              >
+                + Nova
+              </Link>
+            </div>
+
+            {quotes.length === 0 ? (
+              <p className="text-xs text-[#94A3B8]">
+                Nenhuma proposta emitida para este cliente.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {quotes.map((q) => (
+                  <Link
+                    key={q.id}
+                    href={`/propostas/${q.id}`}
+                    className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 flex items-center justify-between transition"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-white">
+                        Proposta #{q.quote_number}
+                      </p>
+                      <p className="text-[11px] text-[#94A3B8] uppercase">
+                        {q.status} • {formatShortDate(q.created_at)}
+                      </p>
+                    </div>
+                    <span className="text-sm font-semibold text-white">
+                      {formatCurrency(q.total_amount)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Card Vendas Fechadas */}
+          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <ShoppingBag className="w-4 h-4 text-emerald-400" />
+              <h2 className="text-base font-semibold text-white">
+                Pedidos Fechados ({sales.length})
+              </h2>
+            </div>
+
+            {sales.length === 0 ? (
+              <p className="text-xs text-[#94A3B8]">
+                Nenhuma venda convertida ainda.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {sales.map((s) => (
+                  <div
+                    key={s.id}
+                    className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] flex items-center justify-between"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-white">
+                        Pedido #{s.sale_number}
+                      </p>
+                      <p className="text-[11px] text-[#94A3B8]">
+                        {formatShortDate(s.closed_at)}
+                      </p>
+                    </div>
+                    <span className="text-sm font-bold text-emerald-400">
+                      {formatCurrency(s.total_amount)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

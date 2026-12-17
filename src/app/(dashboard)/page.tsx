@@ -1,0 +1,462 @@
+import Link from 'next/link'
+import {
+  TrendingUp,
+  FileText,
+  Users,
+  CheckCircle2,
+  Plus,
+  ArrowUpRight,
+  Target,
+  Clock,
+  AlertTriangle,
+  Award,
+} from 'lucide-react'
+import { requireUserProfile } from '@/lib/auth/session'
+import { createClient } from '@/lib/supabase/server'
+import { formatCurrency, formatShortDate } from '@/lib/utils/format'
+import {
+  SalesComparisonChart,
+  type MonthlySalesPoint,
+} from '@/components/dashboard/SalesComparisonChart'
+import type { KanbanStage } from '@/types/database'
+
+const KANBAN_STAGE_META: { key: KanbanStage; label: string; color: string }[] = [
+  { key: 'prospeccao', label: 'Prospecção', color: 'bg-slate-400' },
+  { key: 'reativacao', label: 'Reativação', color: 'bg-amber-400' },
+  { key: 'contato_mensal', label: 'Contato Mensal', color: 'bg-purple-400' },
+  { key: 'contato_trimestral', label: 'Contato Trimestral', color: 'bg-violet-500' },
+  { key: 'contato_semestral', label: 'Contato Semestral', color: 'bg-emerald-400' },
+]
+
+export default async function DashboardHomePage() {
+  const profile = await requireUserProfile()
+  const supabase = await createClient()
+  const isVendedor = profile.role === 'vendedor'
+
+  const now = new Date()
+  const currentYear = now.getFullYear()
+  const currentMonth = now.getMonth() // 0-indexed
+  const startOfMonthISO = new Date(currentYear, currentMonth, 1).toISOString()
+  const sixMonthsAgoISO = new Date(currentYear, currentMonth - 5, 1).toISOString()
+
+  // Queries paralelas respeitando RBAC
+  let salesQuery = supabase
+    .from('sales')
+    .select('id, total_amount, commission_amount, closed_at, owner_id')
+    .gte('closed_at', sixMonthsAgoISO)
+
+  let quotesQuery = supabase
+    .from('quotes')
+    .select('id, total_amount, status, owner_id')
+    .in('status', ['rascunho', 'enviada'])
+
+  let clientsQuery = supabase
+    .from('clients')
+    .select('id, kanban_stage, status, owner_id')
+    .eq('status', 'ativo')
+
+  let tasksQuery = supabase
+    .from('tasks')
+    .select('id, title, due_date, priority, status, client_id, clients(company_name)')
+    .eq('status', 'pendente')
+    .order('due_date', { ascending: true })
+    .limit(5)
+
+  let goalsQuery = supabase
+    .from('sales_goals')
+    .select('target_amount, user_id')
+    .eq('reference_month', `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`)
+
+  if (isVendedor) {
+    salesQuery = salesQuery.eq('owner_id', profile.id)
+    quotesQuery = quotesQuery.eq('owner_id', profile.id)
+    clientsQuery = clientsQuery.eq('owner_id', profile.id)
+    tasksQuery = tasksQuery.eq('assigned_to', profile.id)
+    goalsQuery = goalsQuery.eq('user_id', profile.id)
+  }
+
+  const [
+    { data: salesData },
+    { data: openQuotesData },
+    { data: activeClientsData },
+    { data: pendingTasksData },
+    { data: goalsData },
+  ] = await Promise.all([salesQuery, quotesQuery, clientsQuery, tasksQuery, goalsQuery])
+
+  const sales = salesData ?? []
+  const openQuotes = openQuotesData ?? []
+  const activeClients = activeClientsData ?? []
+  const pendingTasks = pendingTasksData ?? []
+
+  // Métricas do mês atual
+  const currentMonthSales = sales.filter((s) => s.closed_at >= startOfMonthISO)
+  const monthlyRevenue = currentMonthSales.reduce(
+    (acc, item) => acc + Number(item.total_amount ?? 0),
+    0
+  )
+  const monthlyCommission = currentMonthSales.reduce(
+    (acc, item) =>
+      acc +
+      Number(
+        item.commission_amount ??
+          (Number(item.total_amount ?? 0) * Number(profile.commission_rate ?? 5)) / 100
+      ),
+    0
+  )
+
+  const openQuotesTotal = openQuotes.reduce(
+    (acc, q) => acc + Number(q.total_amount ?? 0),
+    0
+  )
+
+  // Meta mensal consolidada (ou fallback para meta padrão do perfil)
+  const configuredGoal = (goalsData ?? []).reduce(
+    (acc, g) => acc + Number(g.target_amount ?? 0),
+    0
+  )
+  const monthlyGoalTarget =
+    configuredGoal > 0 ? configuredGoal : Number(profile.default_monthly_goal || 50000)
+  const goalProgressPercent =
+    monthlyGoalTarget > 0 ? Math.min(Math.round((monthlyRevenue / monthlyGoalTarget) * 100), 100) : 0
+
+  // Série dos últimos 6 meses para o Recharts
+  const chartSeries: MonthlySalesPoint[] = []
+  for (let i = 5; i >= 0; i--) {
+    const refDate = new Date(currentYear, currentMonth - i, 1)
+    const y = refDate.getFullYear()
+    const m = refDate.getMonth()
+    const label = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
+      .format(refDate)
+      .replace('.', '')
+    const capitalizedLabel = label.charAt(0).toUpperCase() + label.slice(1)
+
+    const monthSum = sales
+      .filter((s) => {
+        const d = new Date(s.closed_at)
+        return d.getFullYear() === y && d.getMonth() === m
+      })
+      .reduce((acc, s) => acc + Number(s.total_amount ?? 0), 0)
+
+    chartSeries.push({
+      monthLabel: capitalizedLabel,
+      realizado: monthSum,
+      meta: monthlyGoalTarget,
+    })
+  }
+
+  // Distribuição do funil de cadência
+  const totalClientsCount = activeClients.length
+  const funnelDistribution = KANBAN_STAGE_META.map((stage) => {
+    const count = activeClients.filter((c) => c.kanban_stage === stage.key).length
+    const percent = totalClientsCount > 0 ? Math.round((count / totalClientsCount) * 100) : 0
+    return { ...stage, count, percent }
+  })
+
+  return (
+    <div className="space-y-6">
+      {/* Banner Executivo + Ações Rápidas */}
+      <div className="relative overflow-hidden rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#7C3AED]/15 blur-3xl" />
+
+        <div className="relative z-10 border-l-4 border-[#7C3AED] pl-4">
+          <h1 className="text-2xl font-bold text-white">
+            Olá, {profile.full_name.split(' ')[0]}!
+          </h1>
+          <p className="text-sm text-[#94A3B8] mt-1">
+            {isVendedor
+              ? 'Acompanhe sua carteira comercial, cadências de contato e metas do mês.'
+              : 'Visão consolidada da operação comercial FILTRAMAX em tempo real.'}
+          </p>
+        </div>
+
+        <div className="relative z-10 flex flex-wrap items-center gap-3">
+          <Link
+            href="/clientes?novo=1"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A1829] hover:bg-[#232036] border border-[#1E1C2E] text-sm font-medium text-white transition"
+          >
+            <Plus className="w-4 h-4 text-[#A855F7]" />
+            <span>Novo Cliente</span>
+          </Link>
+
+          <Link
+            href="/propostas/nova"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Nova Proposta</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Linha 1: 4 Cards de KPIs Clicáveis */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <Link
+          href="/vendas"
+          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
+              Faturamento (Mês)
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <TrendingUp className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-white mt-3">{formatCurrency(monthlyRevenue)}</p>
+          <p className="text-xs text-[#94A3B8] mt-1.5">
+            {currentMonthSales.length}{' '}
+            {currentMonthSales.length === 1 ? 'pedido fechado' : 'pedidos fechados'} no mês
+          </p>
+        </Link>
+
+        <Link
+          href="/propostas"
+          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
+              Propostas em Aberto
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/30 flex items-center justify-center text-[#A855F7]">
+              <FileText className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-white mt-3">{formatCurrency(openQuotesTotal)}</p>
+          <p className="text-xs text-[#94A3B8] mt-1.5">
+            {openQuotes.length}{' '}
+            {openQuotes.length === 1 ? 'proposta aguardando retorno' : 'propostas em negociação'}
+          </p>
+        </Link>
+
+        <Link
+          href="/clientes"
+          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
+              Carteira Ativa
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              <Users className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-white mt-3">{totalClientsCount}</p>
+          <p className="text-xs text-[#94A3B8] mt-1.5">
+            Empresas distribuídas nas cadências
+          </p>
+        </Link>
+
+        <Link
+          href="/tarefas"
+          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
+              Tarefas Pendentes
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-white mt-3">{pendingTasks.length}</p>
+          <p className="text-xs text-[#94A3B8] mt-1.5">
+            Follow-ups e retornos programados
+          </p>
+        </Link>
+      </div>
+
+      {/* Linha 2: Gráfico de 6 Meses (8 cols) + Meta Mensal e Comissão (4 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div className="xl:col-span-8 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-base font-semibold text-white">
+                Desempenho Comercial — Últimos 6 Meses
+              </h2>
+              <p className="text-xs text-[#94A3B8] mt-0.5">
+                Comparativo entre faturamento fechado e meta mensal estipulada
+              </p>
+            </div>
+            <Link
+              href="/relatorios"
+              className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 transition"
+            >
+              <span>Ver relatórios</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <SalesComparisonChart data={chartSeries} />
+        </div>
+
+        {/* Card de Meta Mensal & Comissão */}
+        <div className="xl:col-span-4 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-white">Meta do Mês</h2>
+              <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/30 flex items-center justify-center text-[#A855F7]">
+                <Target className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-xs text-[#94A3B8] mt-1">
+              Progresso acumulado em relação ao objetivo comercial
+            </p>
+
+            <div className="mt-6">
+              <div className="flex items-end justify-between mb-2">
+                <span className="text-3xl font-bold text-white">{goalProgressPercent}%</span>
+                <span className="text-xs text-[#94A3B8]">
+                  Alvo: <strong className="text-slate-200">{formatCurrency(monthlyGoalTarget)}</strong>
+                </span>
+              </div>
+
+              <div className="w-full h-3 rounded-full bg-[#0B0A10] border border-[#1E1C2E] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#6366F1] to-[#7C3AED] transition-all duration-500"
+                  style={{ width: `${goalProgressPercent}%` }}
+                />
+              </div>
+
+              <div className="mt-3 flex items-center justify-between text-xs text-[#94A3B8]">
+                <span>Realizado: {formatCurrency(monthlyRevenue)}</span>
+                <span>
+                  Faltam:{' '}
+                  {formatCurrency(Math.max(monthlyGoalTarget - monthlyRevenue, 0))}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bloco de Comissão Estimada */}
+          <div className="mt-6 pt-5 border-t border-[#1E1C2E] flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                <Award className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs text-[#94A3B8]">Comissão Estimada ({profile.commission_rate}%)</p>
+                <p className="text-base font-bold text-emerald-400">
+                  {formatCurrency(monthlyCommission)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Linha 3: Funil de Cadência (6 cols) + Próximas Atividades (6 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        {/* Funil de Cadência */}
+        <div className="xl:col-span-6 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="text-base font-semibold text-white">
+                Funil de Cadência Comercial
+              </h2>
+              <p className="text-xs text-[#94A3B8] mt-0.5">
+                Distribuição dos clientes ativos nos estágios do Kanban
+              </p>
+            </div>
+            <Link
+              href="/clientes"
+              className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 transition"
+            >
+              <span>Abrir Kanban</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="space-y-3.5">
+            {funnelDistribution.map((stage) => (
+              <div key={stage.key}>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2.5 h-2.5 rounded-full ${stage.color}`} />
+                    <span className="font-medium text-slate-200">{stage.label}</span>
+                  </div>
+                  <span className="text-[#94A3B8]">
+                    <strong className="text-white">{stage.count}</strong> ({stage.percent}%)
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-[#0B0A10] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${stage.color}`}
+                    style={{ width: `${Math.max(stage.percent, stage.count > 0 ? 4 : 0)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Próximas Atividades / Tarefas */}
+        <div className="xl:col-span-6 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-base font-semibold text-white">Próximas Atividades</h2>
+                <p className="text-xs text-[#94A3B8] mt-0.5">
+                  Follow-ups prioritários e retornos agendados
+                </p>
+              </div>
+              <Link
+                href="/tarefas"
+                className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 transition"
+              >
+                <span>Ver todas</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {pendingTasks.length === 0 ? (
+              <div className="rounded-xl bg-[#0B0A10]/70 border border-[#1E1C2E] p-8 text-center">
+                <Clock className="w-8 h-8 text-[#94A3B8] mx-auto mb-2 opacity-60" />
+                <p className="text-sm font-medium text-slate-300">Nenhuma tarefa pendente</p>
+                <p className="text-xs text-[#94A3B8] mt-1">
+                  Novos follow-ups aparecerão aqui conforme você avançar os clientes no Kanban.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pendingTasks.map((task) => {
+                  const isOverdue =
+                    task.due_date && new Date(task.due_date).getTime() < now.getTime()
+                  const clientObj = Array.isArray(task.clients)
+                    ? task.clients[0]
+                    : task.clients
+
+                  return (
+                    <Link
+                      key={task.id}
+                      href="/tarefas"
+                      className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#0B0A10]/80 border border-[#1E1C2E] hover:border-[#7C3AED]/40 transition"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-white truncate">{task.title}</p>
+                        <p className="text-xs text-[#94A3B8] truncate mt-0.5">
+                          {clientObj?.company_name || 'Atividade interna'}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {isOverdue && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/10 border border-red-500/30 text-[11px] font-medium text-red-400">
+                            <AlertTriangle className="w-3 h-3" />
+                            Atrasada
+                          </span>
+                        )}
+                        <span className="text-xs text-[#94A3B8] bg-[#13121D] border border-[#1E1C2E] px-2.5 py-1 rounded-lg">
+                          {formatShortDate(task.due_date)}
+                        </span>
+                      </div>
+                    </Link>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

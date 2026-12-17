@@ -1,26 +1,159 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --bg-main: #0B0A10;
+  --bg-card: #13121D;
+  --bg-elevated: #1A1829;
+  --border-subtle: #1E1C2E;
+  --accent-primary: #7C3AED;
+  --accent-secondary: #6366F1;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ==========================================================================
+   MODO CLARO (ATIVADO VIA html.light)
+   ========================================================================== */
+html.light {
+  --bg-main: #F4F6FB;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #EEF2F9;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+}
+
+html.light body,
+html.light .bg-\[\#0B0A10\],
+html.light .bg-\[\#0B0A10\]\/85,
+html.light .bg-\[\#0B0A10\]\/80,
+html.light .bg-\[\#0B0A10\]\/70,
+html.light .bg-\[\#0F0E17\],
+html.light .bg-\[\#0F0E17\]\/60 {
+  background-color: #F4F6FB !important;
+}
+
+html.light .bg-\[\#13121D\],
+html.light .bg-\[\#13121D\]\/95 {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+html.light .bg-\[\#1A1829\],
+html.light .hover\:bg-\[\#1A1829\]:hover,
+html.light .hover\:bg-\[\#1A1829\]\/60:hover,
+html.light .hover\:bg-\[\#232036\]:hover {
+  background-color: #EEF2FF !important;
+}
+
+html.light .border-\[\#1E1C2E\],
+html.light .border-\[\#1E1C2E\]\/70,
+html.light .divide-\[\#1E1C2E\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E2E8F0 !important;
+}
+
+html.light .text-white,
+html.light .text-\[\#F8FAFC\] {
+  color: #0F172A !important;
+}
+
+/* Mantém texto branco dentro de botões/badges com fundo roxo ativo */
+html.light .from-\[\#7C3AED\] .text-white,
+html.light .from-\[\#6366F1\] .text-white,
+html.light .bg-\[\#7C3AED\],
+html.light .from-\[\#7C3AED\],
+html.light .from-\[\#6366F1\] {
+  color: #FFFFFF !important;
+}
+
+html.light .from-\[\#7C3AED\] span,
+html.light .from-\[\#7C3AED\] svg,
+html.light .from-\[\#6366F1\] span,
+html.light .from-\[\#6366F1\] svg,
+html.light .bg-\[\#7C3AED\] span,
+html.light .bg-\[\#7C3AED\] svg {
+  color: #FFFFFF !important;
+}
+
+html.light .text-slate-200,
+html.light .text-slate-300 {
+  color: #1E293B !important;
+}
+
+html.light .text-\[\#94A3B8\] {
+  color: #475569 !important;
+}
+
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+/* Barra de rolagem personalizada */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7C3AED;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #printable-quote,
+  #printable-quote * {
+    visibility: visible !important;
+  }
+
+  #printable-quote {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+  }
 }
