@@ -12,6 +12,7 @@ import {
   Settings,
   LogOut,
   Package,
+  X,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { MidyxLogo } from '@/components/brand/MidyxLogo'
@@ -19,6 +20,8 @@ import type { UserProfile } from '@/types/database'
 
 interface SidebarProps {
   profile: UserProfile
+  isOpen: boolean
+  onClose: () => void
 }
 
 const ROLE_LABELS: Record<UserProfile['role'], string> = {
@@ -27,7 +30,7 @@ const ROLE_LABELS: Record<UserProfile['role'], string> = {
   admin: 'Administrador(a)',
 }
 
-export function Sidebar({ profile }: SidebarProps) {
+export function Sidebar({ profile, isOpen, onClose }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -57,7 +60,9 @@ export function Sidebar({ profile }: SidebarProps) {
     .toUpperCase()
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 w-64 bg-[#13121D] border-r border-[#1E1C2E] flex flex-col justify-between select-none">
+    <>
+    {isOpen && <button type="button" aria-label="Fechar menu" onClick={onClose} className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden" />}
+    <aside className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:translate-x-0 bg-white dark:bg-[#13121D] border-r border-[#1E1C2E] flex flex-col justify-between select-none ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
       {/* Topo: Logo + Menu */}
       <div>
         <div className="h-20 px-6 flex items-center justify-between border-b border-[#1E1C2E]/70">
@@ -71,6 +76,7 @@ export function Sidebar({ profile }: SidebarProps) {
           <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#7C3AED]/15 text-[#A855F7] border border-[#7C3AED]/30">
             Filtramax
           </span>
+          <button type="button" onClick={onClose} aria-label="Fechar menu" className="p-2 rounded-lg text-[#94A3B8] hover:bg-[#1A1829] lg:hidden"><X className="w-5 h-5" /></button>
         </div>
 
         <nav className="p-4 space-y-1.5">
@@ -83,11 +89,8 @@ export function Sidebar({ profile }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-lg shadow-[#7C3AED]/25'
-                    : 'text-[#94A3B8] hover:text-white hover:bg-[#1A1829]'
-                }`}
+                onClick={onClose}
+                className={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${ isActive ? 'bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-lg shadow-[#7C3AED]/25' : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1A1829]' }`}
               >
                 <Icon className={`w-[18px] h-[18px] ${isActive ? 'text-white' : 'text-[#94A3B8]'}`} />
                 <span>{item.label}</span>
@@ -104,9 +107,9 @@ export function Sidebar({ profile }: SidebarProps) {
             {profile.avatar_url ? <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" /> : initials}
           </div>
           <div className="min-w-0 flex-1">
-            <Link href="/configuracoes?tab=perfil" className="text-sm font-medium text-white truncate hover:text-[#C4B5FD]">{profile.full_name}</Link>
+            <Link href="/configuracoes?tab=perfil" className="text-sm font-medium text-white truncate hover:text-violet-700 dark:text-[#C4B5FD]">{profile.full_name}</Link>
             <p className="text-xs text-[#94A3B8] truncate">{ROLE_LABELS[profile.role]}</p>
-            <Link href="/configuracoes?tab=perfil" className="text-[11px] text-[#A78BFA] hover:text-white">Editar Perfil</Link>
+            <Link href="/configuracoes?tab=perfil" className="text-[11px] text-[#A78BFA] hover:text-slate-900 dark:hover:text-white">Editar Perfil</Link>
           </div>
         </div>
 
@@ -119,5 +122,6 @@ export function Sidebar({ profile }: SidebarProps) {
         </button>
       </div>
     </aside>
+    </>
   )
 }

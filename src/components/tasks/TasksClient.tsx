@@ -66,9 +66,9 @@ const TASK_TYPE_MAP: Record<string, { label: string; icon: typeof Phone }> = {
 }
 
 const PRIORITY_BADGE: Record<string, string> = {
-  alta: 'bg-red-500/15 text-red-300 border-red-500/30',
-  media: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  baixa: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+  alta: 'bg-red-100/80 text-red-700 border-red-300 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30',
+  media: 'bg-amber-100/80 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+  baixa: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/30',
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -489,7 +489,7 @@ export function TasksClient({
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             {canAssignOthers
               ? 'Agenda de Follow-ups & Gestão da Equipe'
               : 'Minha Agenda de Follow-ups & Tarefas'}
@@ -504,7 +504,7 @@ export function TasksClient({
         <button
           type="button"
           onClick={handleToggleForm}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-medium text-slate-900 dark:text-white shadow-lg shadow-[#7C3AED]/25 transition cursor-pointer"
         >
           {isFormOpen ? (
             <>
@@ -522,7 +522,7 @@ export function TasksClient({
 
       {/* Feedback de Atribuição para Outro Usuário */}
       {delegationFeedback && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{delegationFeedback}</span>
@@ -530,7 +530,7 @@ export function TasksClient({
           <button
             type="button"
             onClick={() => setDelegationFeedback(null)}
-            className="text-emerald-400 hover:text-white cursor-pointer"
+            className="text-emerald-400 hover:text-slate-900 dark:hover:text-white dark:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -541,10 +541,10 @@ export function TasksClient({
       {isFormOpen && (
         <form
           onSubmit={handleSubmitTask}
-          className="rounded-2xl bg-[#13121D] border border-[#7C3AED]/40 p-6 space-y-4"
+          className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#7C3AED]/40 p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               {editingTaskId
                 ? 'Editar Compromisso Comercial'
                 : 'Agendar Novo Compromisso Comercial'}
@@ -557,7 +557,7 @@ export function TasksClient({
           </div>
 
           {formError && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-300 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
               <span>{formError}</span>
             </div>
@@ -574,7 +574,7 @@ export function TasksClient({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ex: Cobrar retorno da proposta de mantas filtrantes..."
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
 
@@ -586,7 +586,7 @@ export function TasksClient({
                 <select
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                  className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED]"
                 >
                   <option value={currentUserId}>Minha Agenda (Eu)</option>
                   {teamMembers
@@ -636,18 +636,14 @@ export function TasksClient({
                     setIsClientDropdownOpen(val.trim().length > 0)
                   }}
                   placeholder="Buscar por razão social, CNPJ ou cidade..."
-                  className={`w-full h-10 pl-10 pr-9 rounded-xl bg-[#0B0A10] border text-sm text-white placeholder:text-slate-600 focus:outline-none transition ${
-                    clientId
-                      ? 'border-emerald-500/50 focus:border-emerald-500'
-                      : 'border-[#1E1C2E] focus:border-[#7C3AED]'
-                  }`}
+                  className={`w-full h-10 pl-10 pr-9 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border text-sm text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none transition ${ clientId ? 'border-emerald-500/50 focus:border-emerald-500' : 'border-[#1E1C2E] focus:border-[#7C3AED]' }`}
                 />
                 {(clientSearch || clientId) && (
                   <button
                     type="button"
                     onClick={handleClearClient}
                     title="Limpar cliente (deixar tarefa interna)"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -656,7 +652,7 @@ export function TasksClient({
 
               {/* Dropdown de Sugestões de Clientes */}
               {isClientDropdownOpen && clientSearch.trim().length > 0 && (
-                <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-64 overflow-y-auto divide-y divide-[#1E1C2E]">
+                <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-64 overflow-y-auto divide-y divide-[#1E1C2E]">
                   {filteredClientOptions.length === 0 ? (
                     <div className="px-4 py-3 text-xs text-[#94A3B8]">
                       Nenhum cliente encontrado para &ldquo;{clientSearch}&rdquo;.
@@ -667,11 +663,11 @@ export function TasksClient({
                         key={c.id}
                         type="button"
                         onClick={() => handleSelectClient(c)}
-                        className="w-full text-left px-4 py-2.5 hover:bg-[#1A1829] flex items-center gap-3 transition cursor-pointer"
+                        className="w-full text-left px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-[#1A1829] flex items-center gap-3 transition cursor-pointer"
                       >
                         <Building2 className="w-4 h-4 text-[#A855F7] shrink-0" />
                         <div className="min-w-0">
-                          <p className="text-xs font-medium text-white truncate">
+                          <p className="text-xs font-medium text-slate-900 dark:text-white truncate">
                             {c.company_name}
                           </p>
                           <p className="text-[11px] text-[#94A3B8] truncate">
@@ -697,7 +693,7 @@ export function TasksClient({
               <select
                 value={taskType}
                 onChange={(e) => setTaskType(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               >
                 <option value="follow_up">Follow-up Proposta</option>
                 <option value="whatsapp">Mensagem WhatsApp</option>
@@ -721,7 +717,7 @@ export function TasksClient({
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               >
                 <option value="alta">Alta (Urgente)</option>
                 <option value="media">Média (Normal)</option>
@@ -735,7 +731,7 @@ export function TasksClient({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Observações adicionais para o atendimento (opcional)..."
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -747,14 +743,14 @@ export function TasksClient({
                 setIsFormOpen(false)
                 resetForm()
               }}
-              className="px-4 h-9 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-xs text-[#94A3B8] hover:text-white cursor-pointer"
+              className="px-4 h-9 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-xs text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 h-9 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-xs font-medium text-white inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 h-9 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-xs font-medium text-slate-900 dark:text-white inline-flex items-center gap-2 cursor-pointer"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>
@@ -767,7 +763,7 @@ export function TasksClient({
 
       {/* Barra de Gestão por Responsável (Apenas Admin e Gerente) */}
       {canAssignOthers && (
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
             <Users className="w-4 h-4 text-[#A855F7] shrink-0" />
             <span>Visualizar agenda de:</span>
@@ -777,11 +773,7 @@ export function TasksClient({
             <button
               type="button"
               onClick={() => setAssigneeFilter('mine')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
-                assigneeFilter === 'mine'
-                  ? 'bg-[#7C3AED] border-[#7C3AED] text-white'
-                  : 'bg-[#0B0A10] border-[#1E1C2E] text-[#94A3B8] hover:text-white'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${ assigneeFilter === 'mine' ? 'bg-[#7C3AED] border-[#7C3AED] text-white' : 'bg-slate-50 dark:bg-[#0B0A10] border-[#1E1C2E] text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white' }`}
             >
               Minha Agenda (Eu)
             </button>
@@ -789,11 +781,7 @@ export function TasksClient({
             <button
               type="button"
               onClick={() => setAssigneeFilter('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
-                assigneeFilter === 'all'
-                  ? 'bg-[#7C3AED] border-[#7C3AED] text-white'
-                  : 'bg-[#0B0A10] border-[#1E1C2E] text-[#94A3B8] hover:text-white'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${ assigneeFilter === 'all' ? 'bg-[#7C3AED] border-[#7C3AED] text-white' : 'bg-slate-50 dark:bg-[#0B0A10] border-[#1E1C2E] text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white' }`}
             >
               Toda a Equipe ({tasks.length})
             </button>
@@ -807,11 +795,7 @@ export function TasksClient({
               onChange={(e) => {
                 if (e.target.value) setAssigneeFilter(e.target.value)
               }}
-              className={`h-8 px-3 rounded-lg bg-[#0B0A10] border text-xs text-white focus:outline-none focus:border-[#7C3AED] ${
-                assigneeFilter !== 'mine' && assigneeFilter !== 'all'
-                  ? 'border-[#7C3AED] text-[#A855F7]'
-                  : 'border-[#1E1C2E]'
-              }`}
+              className={`h-8 px-3 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED] ${ assigneeFilter !== 'mine' && assigneeFilter !== 'all' ? 'border-[#7C3AED] text-[#A855F7]' : 'border-[#1E1C2E]' }`}
             >
               <option value="">Filtrar por usuário específico...</option>
               {teamMembers
@@ -831,11 +815,7 @@ export function TasksClient({
         <button
           type="button"
           onClick={() => setTab('todas_pendentes')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
-            tab === 'todas_pendentes'
-              ? 'bg-[#7C3AED]/20 border-[#7C3AED] text-white'
-              : 'bg-[#13121D] border-[#1E1C2E] text-[#94A3B8] hover:text-white'
-          }`}
+          className={`px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${ tab === 'todas_pendentes' ? 'bg-[#7C3AED]/20 border-[#7C3AED] text-white' : 'bg-white dark:bg-[#13121D] border-[#1E1C2E] text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white' }`}
         >
           Pendentes ({counts.pending})
         </button>
@@ -843,11 +823,7 @@ export function TasksClient({
         <button
           type="button"
           onClick={() => setTab('atrasadas')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium border transition inline-flex items-center gap-1.5 cursor-pointer ${
-            tab === 'atrasadas'
-              ? 'bg-red-500/20 border-red-500 text-red-200'
-              : 'bg-[#13121D] border-[#1E1C2E] text-[#94A3B8] hover:text-white'
-          }`}
+          className={`px-4 py-2 rounded-xl text-xs font-medium border transition inline-flex items-center gap-1.5 cursor-pointer ${ tab === 'atrasadas' ? 'bg-red-500/20 border-red-500 text-red-200' : 'bg-white dark:bg-[#13121D] border-[#1E1C2E] text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white dark:text-white' }`}
         >
           {counts.overdue > 0 && <AlertTriangle className="w-3.5 h-3.5 text-red-400" />}
           <span>Atrasadas ({counts.overdue})</span>
@@ -856,11 +832,7 @@ export function TasksClient({
         <button
           type="button"
           onClick={() => setTab('hoje')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
-            tab === 'hoje'
-              ? 'bg-amber-500/20 border-amber-500 text-amber-200'
-              : 'bg-[#13121D] border-[#1E1C2E] text-[#94A3B8] hover:text-white'
-          }`}
+          className={`px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${ tab === 'hoje' ? 'bg-amber-500/20 border-amber-500 text-amber-200' : 'bg-white dark:bg-[#13121D] border-[#1E1C2E] text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white dark:text-white' }`}
         >
           Para Hoje ({counts.today})
         </button>
@@ -868,11 +840,7 @@ export function TasksClient({
         <button
           type="button"
           onClick={() => setTab('concluidas')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
-            tab === 'concluidas'
-              ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200'
-              : 'bg-[#13121D] border-[#1E1C2E] text-[#94A3B8] hover:text-white'
-          }`}
+          className={`px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${ tab === 'concluidas' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200' : 'bg-white dark:bg-[#13121D] border-[#1E1C2E] text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white dark:text-white' }`}
         >
           Concluídas ({counts.completed})
         </button>
@@ -880,13 +848,13 @@ export function TasksClient({
 
       {/* Lista de Tarefas */}
       {filteredTasks.length === 0 ? (
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-12 text-center space-y-3">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-12 text-center space-y-3">
           <CalendarCheck2 className="w-10 h-10 text-[#94A3B8] mx-auto opacity-50" />
-          <h3 className="text-base font-semibold text-white">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
             Nenhum compromisso nesta visualização
           </h3>
           <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
-            Clique em <strong className="text-white">Novo Follow-up / Tarefa</strong>{' '}
+            Clique em <strong className="text-slate-900 dark:text-white">Novo Follow-up / Tarefa</strong>{' '}
             acima para agendar um retorno ou altere o filtro de responsável.
           </p>
         </div>
@@ -907,15 +875,7 @@ export function TasksClient({
             return (
               <div
                 key={task.id}
-                className={`p-4 rounded-2xl bg-[#13121D] border transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                  isBeingEdited
-                    ? 'border-[#7C3AED] ring-1 ring-[#7C3AED]/40'
-                    : isOverdue
-                      ? 'border-red-500/40'
-                      : isDone
-                        ? 'border-[#1E1C2E] opacity-70'
-                        : 'border-[#1E1C2E] hover:border-[#7C3AED]/40'
-                }`}
+                className={`p-4 rounded-2xl bg-white dark:bg-[#13121D] border transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${ isBeingEdited ? 'border-[#7C3AED] ring-1 ring-[#7C3AED]/40' : isOverdue ? 'border-red-500/40' : isDone ? 'border-[#1E1C2E] opacity-70' : 'border-[#1E1C2E] hover:border-[#7C3AED]/40' }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <button
@@ -934,33 +894,25 @@ export function TasksClient({
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <button type="button" onClick={() => setSelectedTask(task)}
-                        className={`text-sm font-semibold hover:text-[#A855F7] transition ${
-                          isDone ? 'line-through text-[#94A3B8]' : 'text-white'
-                        }`}
+                        className={`text-sm font-semibold hover:text-[#A855F7] transition cursor-pointer ${ isDone ? 'line-through text-[#94A3B8]' : 'text-slate-900 dark:text-white dark:text-white' }`}
                       >
                         {task.title}
                       </button>
 
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0B0A10] border border-[#1E1C2E] text-[11px] text-[#A855F7]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200 dark:bg-[#0B0A10] dark:text-[#A855F7] dark:border-[#1E1C2E] text-[11px]">
                         <TypeIcon className="w-3 h-3" />
                         {typeInfo.label}
                       </span>
 
                       <span
-                        className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase ${
-                          PRIORITY_BADGE[task.priority] ?? PRIORITY_BADGE.media
-                        }`}
+                        className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase ${ PRIORITY_BADGE[task.priority] ?? PRIORITY_BADGE.media }`}
                       >
                         {task.priority}
                       </span>
 
                       {canAssignOthers && task.assigned_to && (
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] ${
-                            task.assigned_to === currentUserId
-                              ? 'bg-slate-500/10 border-slate-500/30 text-slate-300'
-                              : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'
-                          }`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] ${ task.assigned_to === currentUserId ? 'bg-slate-500/10 border-slate-500/30 text-slate-700 dark:text-slate-300' : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300' }`}
                         >
                           <User className="w-3 h-3" />
                           {task.assigned_to === currentUserId
@@ -974,7 +926,7 @@ export function TasksClient({
                       {task.client && (
                         <Link
                           href={`/clientes/${task.client.id}`}
-                          className="inline-flex items-center gap-1 text-slate-300 hover:text-[#A855F7] transition"
+                          className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 hover:text-[#A855F7] transition"
                         >
                           <Building2 className="w-3.5 h-3.5 text-[#94A3B8]" />
                           <span>{task.client.company_name}</span>
@@ -996,7 +948,7 @@ export function TasksClient({
                     </div>
 
                     {task.notes && (
-                      <p className="text-xs text-slate-400 pt-0.5">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 pt-0.5">
                         {task.notes}
                       </p>
                     )}
@@ -1008,7 +960,7 @@ export function TasksClient({
                     type="button"
                     onClick={() => handleStartEdit(task)}
                     title="Editar tarefa"
-                    className="p-2 rounded-lg text-slate-400 hover:text-[#A855F7] hover:bg-[#7C3AED]/10 transition cursor-pointer"
+                    className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-[#A855F7] hover:bg-[#7C3AED]/10 transition cursor-pointer"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -1017,7 +969,7 @@ export function TasksClient({
                     type="button"
                     onClick={() => handleDeleteTask(task.id)}
                     title="Excluir tarefa"
-                    className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                    className="p-2 rounded-lg text-slate-600 dark:text-slate-600 dark:text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1029,10 +981,10 @@ export function TasksClient({
       )}
       {selectedTask && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedTask(null) }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="task-dialog-title" className="w-full max-w-xl rounded-2xl border border-[#2A2740] bg-[#13121D] p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4"><div><h2 id="task-dialog-title" className="text-lg font-semibold text-white">{selectedTask.title}</h2><p className="mt-1 text-sm text-[#94A3B8]">{TASK_TYPE_MAP[selectedTask.task_type]?.label ?? selectedTask.task_type} · Prioridade {selectedTask.priority} · {selectedTask.status}</p></div><button type="button" aria-label="Fechar detalhes" onClick={() => setSelectedTask(null)} className="rounded-lg p-2 text-[#94A3B8] hover:bg-[#1A1829] hover:text-white"><X className="h-5 w-5" /></button></div>
-            <dl className="mt-5 space-y-3 text-sm"><div><dt className="text-[#94A3B8]">Agendada</dt><dd className="text-white">{new Date(selectedTask.due_date).toLocaleString('pt-BR')}</dd></div><div><dt className="text-[#94A3B8]">Responsável</dt><dd className="text-white">{selectedTask.assignee_name ?? memberNameMap.get(selectedTask.assigned_to ?? '')?.full_name ?? 'Não informado'}</dd></div><div><dt className="text-[#94A3B8]">Cliente</dt><dd>{selectedTask.client ? <Link href={`/clientes/${selectedTask.client.id}`} onClick={() => setSelectedTask(null)} className="text-[#C4B5FD] hover:text-white">{selectedTask.client.company_name}</Link> : <span className="text-white">Sem cliente vinculado</span>}</dd></div><div><dt className="text-[#94A3B8]">Observações</dt><dd className="whitespace-pre-wrap text-white">{selectedTask.notes || 'Sem observações.'}</dd></div><div><dt className="text-[#94A3B8]">Criada em</dt><dd className="text-white">{selectedTask.created_at ? new Date(selectedTask.created_at).toLocaleString('pt-BR') : 'Não informado'}</dd></div></dl>
-            <div className="mt-6 flex flex-wrap justify-end gap-2"><button type="button" onClick={async () => { const previousStatus = selectedTask.status; const success = await handleToggleComplete(selectedTask); if (success) setSelectedTask((prev) => prev ? { ...prev, status: previousStatus === 'concluida' ? 'pendente' : 'concluida', completed_at: previousStatus === 'concluida' ? null : new Date().toISOString() } : null) }} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white">{selectedTask.status === 'concluida' ? 'Reabrir tarefa' : 'Concluir tarefa'}</button><button type="button" onClick={() => { handleStartEdit(selectedTask); setSelectedTask(null) }} className="rounded-xl border border-[#37334D] px-4 py-2 text-sm text-white">Editar tarefa</button><button type="button" onClick={async () => { await handleDeleteTask(selectedTask.id); setSelectedTask(null) }} className="rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300">Excluir tarefa</button></div>
+          <section role="dialog" aria-modal="true" aria-labelledby="task-dialog-title" className="w-full max-w-xl rounded-2xl border border-[#2A2740] bg-white dark:bg-[#13121D] p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4"><div><h2 id="task-dialog-title" className="text-lg font-semibold text-slate-900 dark:text-white">{selectedTask.title}</h2><p className="mt-1 text-sm text-[#94A3B8]">{TASK_TYPE_MAP[selectedTask.task_type]?.label ?? selectedTask.task_type} · Prioridade {selectedTask.priority} · {selectedTask.status}</p></div><button type="button" aria-label="Fechar detalhes" onClick={() => setSelectedTask(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:bg-[#1A1829] dark:hover:text-white transition-colors cursor-pointer"><X className="h-5 w-5" /></button></div>
+            <dl className="mt-5 space-y-3 text-sm"><div><dt className="text-slate-500 dark:text-[#94A3B8]">Agendada</dt><dd className="text-slate-900 dark:text-white">{new Date(selectedTask.due_date).toLocaleString('pt-BR')}</dd></div><div><dt className="text-slate-500 dark:text-[#94A3B8]">Responsável</dt><dd className="text-slate-900 dark:text-white">{selectedTask.assignee_name ?? memberNameMap.get(selectedTask.assigned_to ?? '')?.full_name ?? 'Não informado'}</dd></div><div><dt className="text-slate-500 dark:text-[#94A3B8]">Cliente</dt><dd>{selectedTask.client ? <Link href={`/clientes/${selectedTask.client.id}`} onClick={() => setSelectedTask(null)} className="text-violet-700 hover:text-violet-950 hover:underline dark:text-[#C4B5FD] dark:hover:text-white dark:text-white cursor-pointer">{selectedTask.client.company_name}</Link> : <span className="text-slate-900 dark:text-white">Sem cliente vinculado</span>}</dd></div><div><dt className="text-slate-500 dark:text-[#94A3B8]">Observações</dt><dd className="whitespace-pre-wrap text-slate-900 dark:text-white">{selectedTask.notes || 'Sem observações.'}</dd></div><div><dt className="text-slate-500 dark:text-[#94A3B8]">Criada em</dt><dd className="text-slate-900 dark:text-white">{selectedTask.created_at ? new Date(selectedTask.created_at).toLocaleString('pt-BR') : 'Não informado'}</dd></div></dl>
+            <div className="mt-6 flex flex-wrap justify-end gap-2"><button type="button" onClick={async () => { const previousStatus = selectedTask.status; const success = await handleToggleComplete(selectedTask); if (success) setSelectedTask((prev) => prev ? { ...prev, status: previousStatus === 'concluida' ? 'pendente' : 'concluida', completed_at: previousStatus === 'concluida' ? null : new Date().toISOString() } : null) }} className="rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer">{selectedTask.status === 'concluida' ? 'Reabrir tarefa' : 'Concluir tarefa'}</button><button type="button" onClick={() => { handleStartEdit(selectedTask); setSelectedTask(null) }} className="rounded-xl border border-slate-300 dark:border-[#37334D] bg-slate-50 hover:bg-slate-200/80 dark:bg-transparent dark:hover:bg-[#1A1829] px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 transition-colors cursor-pointer">Editar tarefa</button><button type="button" onClick={async () => { await handleDeleteTask(selectedTask.id); setSelectedTask(null) }} className="rounded-xl border border-red-300 dark:border-red-500/30 bg-red-50 hover:bg-red-100 hover:border-red-400 dark:bg-red-500/10 dark:hover:bg-red-500/20 px-4 py-2 text-sm font-semibold text-red-700 dark:text-red-300 transition-colors cursor-pointer">Excluir tarefa</button></div>
           </section>
         </div>
       )}

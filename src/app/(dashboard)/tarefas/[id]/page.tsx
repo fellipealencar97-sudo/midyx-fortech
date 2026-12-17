@@ -34,15 +34,15 @@ const TASK_TYPE_MAP: Record<string, { label: string; icon: typeof Phone }> = {
 const PRIORITY_META: Record<string, { label: string; badgeClass: string }> = {
   alta: {
     label: 'Alta (Urgente)',
-    badgeClass: 'bg-red-500/15 text-red-300 border-red-500/30',
+    badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30',
   },
   media: {
     label: 'Média (Normal)',
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
   },
   baixa: {
     label: 'Baixa',
-    badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+    badgeClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
   },
 }
 
@@ -58,13 +58,18 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
     redirect('/login')
   }
 
-  const { data: profileData } = await supabase
+  const { data: profileData, error: profileError } = await supabase
     .from('profiles')
-    .select('id, role')
+    .select('id, role, active')
     .eq('id', user.id)
     .single()
 
-  const currentRole = profileData?.role || 'vendedor'
+  if (profileError || !profileData || profileData.active !== true) {
+    await supabase.auth.signOut()
+    redirect('/login?reason=inactive')
+  }
+
+  const currentRole = profileData.role
   const canManageTeam = currentRole === 'admin' || currentRole === 'gerente'
 
   let query = supabase
@@ -123,29 +128,50 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
     } = await serverSupabase.auth.getUser()
 
     if (!actionUser) return
-    const { data: actionProfile } = await serverSupabase.from('profiles').select('role').eq('id', actionUser.id).single()
-    const canManage = actionProfile?.role === 'admin' || actionProfile?.role === 'gerente'
-    if (!canManage && task.assigned_to !== actionUser.id) return
+    const { data: actionProfile, error: actionProfileError } = await serverSupabase
+      .from('profiles')
+      .select('id, role, active')
+      .eq('id', actionUser.id)
+      .single()
 
-    const nextStatus = isDone ? 'pendente' : 'concluida'
+    if (actionProfileError || !actionProfile || actionProfile.active !== true) return
+
+    const canManage = actionProfile.role === 'admin' || actionProfile.role === 'gerente'
+    const { data: currentTask, error: taskError } = await serverSupabase
+      .from('tasks')
+      .select('id, status, assigned_to, client_id, title')
+      .eq('id', id)
+      .single()
+
+    if (taskError || !currentTask || (!canManage && currentTask.assigned_to !== actionUser.id)) return
+
+    const nextStatus = currentTask.status === 'concluida' ? 'pendente' : 'concluida'
     const completedAt =
       nextStatus === 'concluida' ? new Date().toISOString() : null
 
-    await serverSupabase
+    let updateQuery = serverSupabase
       .from('tasks')
       .update({
         status: nextStatus,
         completed_at: completedAt,
       })
-      .eq('id', id)
+      .eq('id', currentTask.id)
 
-    if (nextStatus === 'concluida' && task.client_id) {
-      await serverSupabase.from('client_timeline').insert({
-        client_id: task.client_id,
+    if (!canManage) {
+      updateQuery = updateQuery.eq('assigned_to', actionUser.id)
+    }
+
+    const { error: updateError } = await updateQuery
+    if (updateError) throw new Error(`Não foi possível atualizar a tarefa: ${updateError.message}`)
+
+    if (nextStatus === 'concluida' && currentTask.client_id) {
+      const { error: timelineError } = await serverSupabase.from('client_timeline').insert({
+        client_id: currentTask.client_id,
         user_id: actionUser.id,
         event_type: 'tarefa',
-        description: `Follow-up concluído: ${task.title}`,
+        description: `Follow-up concluído: ${currentTask.title}`,
       })
+      if (timelineError) throw new Error(`Tarefa atualizada, mas não foi possível registrar na timeline: ${timelineError.message}`)
     }
 
     revalidatePath(`/tarefas/${id}`)
@@ -159,7 +185,7 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
         <div className="flex items-start gap-3">
           <Link
             href="/tarefas"
-            className="mt-0.5 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-[#94A3B8] hover:text-white transition shrink-0"
+            className="mt-0.5 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white transition shrink-0"
             title="Voltar para Agenda de Tarefas"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -167,7 +193,7 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs font-medium text-[#A855F7]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs font-medium text-[#A855F7]">
                 <TypeIcon className="w-3.5 h-3.5" />
                 {typeInfo.label}
               </span>
@@ -179,24 +205,24 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
               </span>
 
               {isDone ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs font-medium text-emerald-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Concluída
                 </span>
               ) : isOverdue ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/30 text-xs font-medium text-red-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/30 text-xs font-medium text-red-600 dark:text-red-300">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   Atrasada
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-700 dark:text-amber-300">
                   <Clock className="w-3.5 h-3.5" />
                   Pendente
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl font-bold text-white mt-2">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
               {task.title}
             </h1>
           </div>
@@ -205,11 +231,7 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
         <form action={toggleTaskStatus}>
           <button
             type="submit"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer ${
-              isDone
-                ? 'bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-200'
-                : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20'
-            }`}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer ${ isDone ? 'bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-200' : 'bg-emerald-600 hover:bg-emerald-500 text-slate-900 dark:text-white shadow-lg shadow-emerald-600/20' }`}
           >
             {isDone ? (
               <>
@@ -229,24 +251,22 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
       {/* Cards de Detalhes */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Coluna Esquerda: Detalhes do Agendamento e Observações */}
-        <div className="lg:col-span-7 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
+        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
           <div className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-[#A855F7]" />
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Detalhes do Compromisso
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
               <p className="text-xs text-[#94A3B8] flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#A855F7]" />
                 Data e Hora Agendada
               </p>
               <p
-                className={`font-semibold mt-1 ${
-                  isOverdue ? 'text-red-400' : 'text-white'
-                }`}
+                className={`font-semibold mt-1 ${ isOverdue ? 'text-red-400' : 'text-slate-900 dark:text-white' }`}
               >
                 {dueObj.toLocaleDateString('pt-BR', {
                   day: '2-digit',
@@ -261,19 +281,19 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
               <p className="text-xs text-[#94A3B8] flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#A855F7]" />
                 Responsável
               </p>
-              <p className="font-semibold text-white mt-1">
+              <p className="font-semibold text-slate-900 dark:text-white mt-1">
                 {assigneeObj?.full_name || 'Usuário atribuído'}
               </p>
             </div>
           </div>
 
           {isDone && task.completed_at && (
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300">
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-300">
               Concluída em{' '}
               {new Date(task.completed_at).toLocaleDateString('pt-BR')} às{' '}
               {new Date(task.completed_at).toLocaleTimeString('pt-BR', {
@@ -288,7 +308,7 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
             <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-2">
               Observações / Roteiro de Atendimento
             </p>
-            <div className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
               {task.notes?.trim()
                 ? task.notes
                 : 'Nenhuma observação adicional registrada para esta tarefa.'}
@@ -297,11 +317,11 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
         </div>
 
         {/* Coluna Direita: Cliente Vinculado */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-[#A855F7]" />
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 Cliente Vinculado
               </h2>
             </div>
@@ -309,7 +329,7 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
             {clientObj && (
               <Link
                 href={`/clientes/${clientObj.id}`}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#A855F7] hover:text-white transition"
+                className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer transition"
               >
                 <span>Ver cadastro</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -319,22 +339,22 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
 
           {clientObj ? (
             <div className="space-y-3 pt-1 text-sm">
-              <div className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                 <p className="text-xs text-[#94A3B8]">Razão Social</p>
-                <p className="font-semibold text-white mt-0.5">
+                <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
                   {clientObj.company_name}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                   <p className="text-xs text-[#94A3B8]">CNPJ</p>
                   <p className="font-medium text-slate-200 mt-0.5">
                     {clientObj.cnpj || 'Não informado'}
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                   <p className="text-xs text-[#94A3B8]">Cidade / UF</p>
                   <p className="font-medium text-slate-200 mt-0.5">
                     {clientObj.city
@@ -344,7 +364,7 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                 <p className="text-xs text-[#94A3B8]">Contato Direto</p>
                 <p className="font-medium text-slate-200 mt-0.5">
                   {[clientObj.phone, clientObj.email]
@@ -354,7 +374,7 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
               </div>
             </div>
           ) : (
-            <div className="p-6 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-center">
+            <div className="p-6 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-center">
               <p className="text-xs text-[#94A3B8]">
                 Esta é uma tarefa interna sem cliente vinculado.
               </p>

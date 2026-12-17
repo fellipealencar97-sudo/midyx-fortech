@@ -12,6 +12,7 @@ import {
   FileText,
   X,
   Loader2,
+  Menu,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency } from '@/lib/utils/format'
@@ -21,6 +22,7 @@ import type { UserProfile } from '@/types/database'
 interface TopbarProps {
   unreadNotificationsCount?: number
   profile: UserProfile
+  onOpenSidebar: () => void
 }
 
 interface GlobalClientHit {
@@ -39,7 +41,7 @@ interface GlobalQuoteHit {
   client_name: string
 }
 
-export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
+export function Topbar({ unreadNotificationsCount = 0, profile, onOpenSidebar }: TopbarProps) {
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -183,7 +185,8 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-20 h-20 bg-[#0B0A10]/85 backdrop-blur-md border-b border-[#1E1C2E] px-8 flex items-center justify-between gap-6">
+    <header className="sticky top-0 z-20 h-20 bg-slate-50 dark:bg-[#0B0A10]/85 backdrop-blur-md border-b border-[#1E1C2E] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6">
+      <button type="button" onClick={onOpenSidebar} aria-label="Abrir menu" className="shrink-0 p-2 rounded-lg text-[#94A3B8] hover:bg-[#1A1829] lg:hidden"><Menu className="w-5 h-5" /></button>
       {/* Busca Global com Sugestões em Tempo Real */}
       <div ref={searchBoxRef} className="w-full max-w-md relative">
         <form onSubmit={handleSearchSubmit} className="relative">
@@ -196,7 +199,7 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
             }}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar clientes, CNPJ, propostas..."
-            className="w-full h-10 pl-11 pr-9 rounded-xl bg-[#13121D] border border-[#1E1C2E] text-sm text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#7C3AED] transition"
+            className="w-full h-10 pl-11 pr-9 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-sm text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#7C3AED] transition"
           />
           {searchQuery && (
             <button
@@ -205,7 +208,7 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
                 setSearchQuery('')
                 setIsDropdownOpen(false)
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -214,7 +217,7 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
 
         {/* Dropdown de Sugestões */}
         {isDropdownOpen && searchQuery.trim().length > 0 && (
-          <div className="absolute z-40 left-0 right-0 mt-2 rounded-2xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl overflow-hidden max-h-96 overflow-y-auto">
+          <div className="absolute z-40 left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl overflow-hidden max-h-96 overflow-y-auto">
             {searching ? (
               <div className="px-4 py-4 flex items-center gap-2 text-xs text-[#94A3B8]">
                 <Loader2 className="w-4 h-4 animate-spin text-[#A855F7]" />
@@ -236,7 +239,7 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
                         key={c.id}
                         type="button"
                         onClick={() => handleNavigateHit(`/clientes/${c.id}`)}
-                        className="w-full text-left px-4 py-2 hover:bg-[#1A1829] flex items-center gap-3 transition cursor-pointer"
+                        className="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-[#1A1829] flex items-center gap-3 transition cursor-pointer"
                       >
                         <Building2 className="w-4 h-4 text-[#A855F7] shrink-0" />
                         <div className="min-w-0">
@@ -264,7 +267,7 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
                         key={q.id}
                         type="button"
                         onClick={() => handleNavigateHit(`/propostas/${q.id}`)}
-                        className="w-full text-left px-4 py-2 hover:bg-[#1A1829] flex items-center justify-between gap-3 transition cursor-pointer"
+                        className="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-[#1A1829] flex items-center justify-between gap-3 transition cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <FileText className="w-4 h-4 text-indigo-400 shrink-0" />
@@ -293,11 +296,11 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
 
       {/* Direita: Data + Alternador de Tema + Sino de Notificações */}
       <div className="flex items-center gap-3.5 shrink-0">
-        <Link href="/configuracoes?tab=perfil" title="Editar Perfil" className="flex items-center gap-2 rounded-xl border border-[#1E1C2E] bg-[#13121D] px-2 py-1.5 hover:border-[#7C3AED]/50">
+        <Link href="/configuracoes?tab=perfil" title="Editar Perfil" className="flex items-center gap-2 rounded-xl border border-[#1E1C2E] bg-white dark:bg-[#13121D] px-2 py-1.5 hover:border-[#7C3AED]/50">
           <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#7C3AED] to-[#6366F1] overflow-hidden flex items-center justify-center text-xs font-bold text-white">{profile.avatar_url ? <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" /> : initials}</span>
           <span className="hidden xl:block text-xs text-white">Editar Perfil</span>
         </Link>
-        <div className="hidden lg:flex items-center gap-2 text-xs text-[#94A3B8] bg-[#13121D] border border-[#1E1C2E] px-3.5 py-2 rounded-xl min-w-[230px] h-10">
+        <div className="hidden lg:flex items-center gap-2 text-xs text-[#94A3B8] bg-white dark:bg-[#13121D] border border-[#1E1C2E] px-3.5 py-2 rounded-xl min-w-[230px] h-10">
           <Calendar className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
           <span>{formattedDate || 'Carregando data...'}</span>
         </div>
@@ -307,7 +310,7 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
           type="button"
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Ativar Modo Claro' : 'Ativar Modo Escuro'}
-          className="w-10 h-10 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 flex items-center justify-center text-[#94A3B8] hover:text-white transition cursor-pointer"
+          className="w-10 h-10 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white transition cursor-pointer"
         >
           {theme === 'dark' ? (
             <Sun className="w-[18px] h-[18px] text-amber-400" />
@@ -320,7 +323,7 @@ export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
         <button
           type="button"
           title="Notificações e alertas"
-          className="relative w-10 h-10 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 flex items-center justify-center text-[#94A3B8] hover:text-white transition cursor-pointer"
+          className="relative w-10 h-10 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white transition cursor-pointer"
         >
           <Bell className="w-[18px] h-[18px]" />
           {unreadNotificationsCount > 0 && (

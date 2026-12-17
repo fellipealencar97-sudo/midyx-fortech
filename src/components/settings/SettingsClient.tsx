@@ -895,7 +895,7 @@ export function SettingsClient({
   return (
     <div className="space-y-6">
       {/* Cabeçalho da Página */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
         <div className="border-l-4 border-[#7C3AED] pl-4">
           <h1 className="text-2xl font-bold text-white">Configurações</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
@@ -912,13 +912,9 @@ export function SettingsClient({
               setActiveTab('empresa')
               setFeedback(null)
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${
-              activeTab === 'empresa'
-                ? 'bg-[#7C3AED] text-white shadow-lg shadow-[#7C3AED]/20'
-                : 'bg-[#0B0A10] text-[#94A3B8] hover:text-white border border-[#1E1C2E]'
-            }`}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${ activeTab === 'empresa' ? 'bg-[#7C3AED] text-white shadow-lg shadow-[#7C3AED]/20' : 'bg-slate-50 dark:bg-[#0B0A10] text-[#94A3B8] hover:text-white border border-[#1E1C2E]' }`}
           >
-            <Building2 className="w-4 h-4" />
+            <Building2 className="transition-colors w-4 h-4" />
             <span>Empresa & Propostas</span>
           </button>}
 
@@ -928,13 +924,9 @@ export function SettingsClient({
               setActiveTab('perfil')
               setFeedback(null)
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${
-              activeTab === 'perfil'
-                ? 'bg-[#7C3AED] text-white shadow-lg shadow-[#7C3AED]/20'
-                : 'bg-[#0B0A10] text-[#94A3B8] hover:text-white border border-[#1E1C2E]'
-            }`}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${ activeTab === 'perfil' ? 'bg-[#7C3AED] text-white shadow-lg shadow-[#7C3AED]/20' : 'bg-slate-50 dark:bg-[#0B0A10] text-[#94A3B8] hover:text-white border border-[#1E1C2E]' }`}
           >
-            <User className="w-4 h-4" />
+            <User className="transition-colors w-4 h-4" />
             <span>Meu Perfil</span>
           </button>
 
@@ -945,13 +937,9 @@ export function SettingsClient({
                 setActiveTab('equipe')
                 setFeedback(null)
               }}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${
-                activeTab === 'equipe'
-                  ? 'bg-[#7C3AED] text-white shadow-lg shadow-[#7C3AED]/20'
-                  : 'bg-[#0B0A10] text-[#94A3B8] hover:text-white border border-[#1E1C2E]'
-              }`}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${ activeTab === 'equipe' ? 'bg-[#7C3AED] text-white shadow-lg shadow-[#7C3AED]/20' : 'bg-slate-50 dark:bg-[#0B0A10] text-[#94A3B8] hover:text-white border border-[#1E1C2E]' }`}
             >
-              <Users className="w-4 h-4" />
+              <Users className="transition-colors w-4 h-4" />
               <span>{isAdmin ? 'Equipe & Metas' : 'Metas da Equipe'}</span>
             </button>
           )}
@@ -961,11 +949,7 @@ export function SettingsClient({
       {/* Alerta de Feedback */}
       {feedback && (
         <div
-          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
-            feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-red-500/10 border-red-500/30 text-red-300'
-          }`}
+          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${ feedback.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300' }`}
         >
           <div className="flex items-center gap-2.5">
             {feedback.type === 'success' ? (
@@ -978,9 +962,9 @@ export function SettingsClient({
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-xs opacity-70 hover:opacity-100 cursor-pointer"
+            className="transition-colors text-xs opacity-70 hover:opacity-100 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="transition-colors w-4 h-4" />
           </button>
         </div>
       )}
@@ -988,7 +972,7 @@ export function SettingsClient({
       {/* ABA 1: EMPRESA & PROPOSTAS */}
       {activeTab === 'empresa' && (
         <form onSubmit={handleSaveCompany} className="space-y-6">
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-semibold text-white">
@@ -1000,7 +984,7 @@ export function SettingsClient({
                 </p>
               </div>
               {!canEditCompany && (
-                <span className="text-xs px-2.5 py-1 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] text-[#94A3B8]">
+                <span className="text-xs px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-[#94A3B8]">
                   Somente leitura
                 </span>
               )}
@@ -1018,7 +1002,7 @@ export function SettingsClient({
                   onChange={(e) =>
                     setCompany({ ...company, company_name: e.target.value })
                   }
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
 
@@ -1034,7 +1018,7 @@ export function SettingsClient({
                     setCompany({ ...company, legal_name: e.target.value })
                   }
                   placeholder="Ex: Filtramax Filtros Industriais Ltda"
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
 
@@ -1055,7 +1039,7 @@ export function SettingsClient({
                     })
                   }
                   placeholder="00.000.000/0001-00"
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
 
@@ -1073,7 +1057,7 @@ export function SettingsClient({
                       state_registration: e.target.value,
                     })
                   }
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
 
@@ -1094,7 +1078,7 @@ export function SettingsClient({
                     })
                   }
                   placeholder="(41) 99999-9999"
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
 
@@ -1110,7 +1094,7 @@ export function SettingsClient({
                     setCompany({ ...company, email: e.target.value })
                   }
                   placeholder="comercial@filtramax.com.br"
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
 
@@ -1126,7 +1110,7 @@ export function SettingsClient({
                     setCompany({ ...company, address: e.target.value })
                   }
                   placeholder="Rua, número, bairro"
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
 
@@ -1142,7 +1126,7 @@ export function SettingsClient({
                     onChange={(e) =>
                       setCompany({ ...company, city: e.target.value })
                     }
-                    className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                   />
                 </div>
                 <div>
@@ -1160,7 +1144,7 @@ export function SettingsClient({
                         state: e.target.value.toUpperCase(),
                       })
                     }
-                    className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -1168,7 +1152,7 @@ export function SettingsClient({
           </div>
 
           {/* Padrões de Propostas Comerciais */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
             <div>
               <h2 className="text-base font-semibold text-white">
                 Padrões de Propostas Comerciais
@@ -1193,7 +1177,7 @@ export function SettingsClient({
                       default_quote_validity_days: Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 >
                   {hasCustomValidity && (
                     <option value={company.default_quote_validity_days}>
@@ -1221,7 +1205,7 @@ export function SettingsClient({
                       default_payment_terms: e.target.value,
                     })
                   }
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 >
                   {hasCustomPayment && (
                     <option value={company.default_payment_terms}>
@@ -1249,7 +1233,7 @@ export function SettingsClient({
                       default_delivery_terms: e.target.value,
                     })
                   }
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 >
                   {hasCustomDelivery && (
                     <option value={company.default_delivery_terms}>
@@ -1279,7 +1263,7 @@ export function SettingsClient({
                     default_quote_notes: e.target.value,
                   })
                 }
-                className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
               />
             </div>
 
@@ -1291,9 +1275,9 @@ export function SettingsClient({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition disabled:opacity-50 cursor-pointer"
                 >
                   {savingCompany ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="transition-colors w-4 h-4 animate-spin" />
                   ) : (
-                    <Save className="w-4 h-4" />
+                    <Save className="transition-colors w-4 h-4" />
                   )}
                   <span>Salvar Configurações da Empresa</span>
                 </button>
@@ -1308,7 +1292,7 @@ export function SettingsClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleSaveProfile}
-            className="lg:col-span-7 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-6"
+            className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-6"
           >
             <div>
               <h2 className="text-base font-semibold text-white">
@@ -1321,7 +1305,7 @@ export function SettingsClient({
             </div>
 
             {/* Upload e Preview da Foto de Perfil */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
               <div className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#6366F1] flex items-center justify-center text-white text-xl font-bold overflow-hidden shrink-0 border border-[#7C3AED]/40">
                 {profileAvatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -1363,9 +1347,9 @@ export function SettingsClient({
                     type="button"
                     disabled={uploadingAvatar}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13121D] hover:bg-[#1E1C2E] border border-[#1E1C2E] text-xs font-medium text-white transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#13121D] hover:bg-[#1E1C2E] border border-[#1E1C2E] text-xs font-medium text-white transition cursor-pointer"
                   >
-                    <Camera className="w-3.5 h-3.5 text-[#A855F7]" />
+                    <Camera className="transition-colors w-3.5 h-3.5 text-[#A855F7]" />
                     <span>
                       {profileAvatarUrl ? 'Alterar Foto' : 'Enviar Foto'}
                     </span>
@@ -1375,9 +1359,9 @@ export function SettingsClient({
                     <button
                       type="button"
                       onClick={() => setProfileAvatarUrl(null)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-medium text-red-300 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-medium text-red-600 dark:text-red-300 transition cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="transition-colors w-3.5 h-3.5" />
                       <span>Remover</span>
                     </button>
                   )}
@@ -1396,7 +1380,7 @@ export function SettingsClient({
                   required
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                 />
               </div>
 
@@ -1411,7 +1395,7 @@ export function SettingsClient({
                     value={profileJobTitle}
                     onChange={(e) => setProfileJobTitle(e.target.value)}
                     placeholder="Ex: Consultor Técnico Comercial"
-                    className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                   />
                 </div>
               </div>
@@ -1431,7 +1415,7 @@ export function SettingsClient({
                       setProfilePhone(formatPhoneMask(e.target.value))
                     }
                     placeholder="(41) 99999-9999"
-                    className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                   />
                 </div>
               </div>
@@ -1445,14 +1429,14 @@ export function SettingsClient({
                   required
                   value={profileEmail}
                   onChange={(e) => setProfileEmail(e.target.value)}
-                  className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                 />
               </div>
             </div>
 
             {/* Resumo de Perfil, Meta e Comissão */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                 <span className="text-[11px] text-[#94A3B8] flex items-center gap-1">
                   <Shield className="w-3 h-3 text-[#A855F7]" />
                   Nível de Acesso
@@ -1462,7 +1446,7 @@ export function SettingsClient({
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                 <span className="text-[11px] text-[#94A3B8] flex items-center gap-1">
                   <Award className="w-3 h-3 text-emerald-400" />
                   Comissão Vigente
@@ -1472,7 +1456,7 @@ export function SettingsClient({
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                 <span className="text-[11px] text-[#94A3B8] flex items-center gap-1">
                   <Target className="w-3 h-3 text-[#A855F7]" />
                   Meta Mensal Padrão
@@ -1490,9 +1474,9 @@ export function SettingsClient({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition disabled:opacity-50 cursor-pointer"
               >
                 {savingProfile ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="transition-colors w-4 h-4 animate-spin" />
                 ) : (
-                  <Save className="w-4 h-4" />
+                  <Save className="transition-colors w-4 h-4" />
                 )}
                 <span>Salvar Dados do Perfil</span>
               </button>
@@ -1502,7 +1486,7 @@ export function SettingsClient({
           {/* Card de Alteração de Senha */}
           <form
             onSubmit={handleUpdatePassword}
-            className="lg:col-span-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5 self-start"
+            className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5 self-start"
           >
             <div>
               <h2 className="text-base font-semibold text-white">
@@ -1522,7 +1506,7 @@ export function SettingsClient({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
 
@@ -1535,7 +1519,7 @@ export function SettingsClient({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
 
@@ -1546,9 +1530,9 @@ export function SettingsClient({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A1829] hover:bg-[#232036] border border-[#1E1C2E] text-sm font-medium text-white transition disabled:opacity-50 cursor-pointer"
               >
                 {savingPassword ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="transition-colors w-4 h-4 animate-spin" />
                 ) : (
-                  <Lock className="w-4 h-4 text-[#A855F7]" />
+                  <Lock className="transition-colors w-4 h-4 text-[#A855F7]" />
                 )}
                 <span>Alterar Senha</span>
               </button>
@@ -1561,7 +1545,7 @@ export function SettingsClient({
       {activeTab === 'equipe' && canManageGoals && (
         <div className="space-y-6">
           {/* Cabeçalho da Equipe + Botão Novo Usuário (Exclusivo Admin) */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h2 className="text-base font-semibold text-white">
@@ -1587,12 +1571,12 @@ export function SettingsClient({
                 >
                   {showNewUserForm ? (
                     <>
-                      <X className="w-4 h-4" />
+                      <X className="transition-colors w-4 h-4" />
                       <span>Fechar Formulário</span>
                     </>
                   ) : (
                     <>
-                      <UserPlus className="w-4 h-4" />
+                      <UserPlus className="transition-colors w-4 h-4" />
                       <span>Novo Usuário</span>
                     </>
                   )}
@@ -1627,7 +1611,7 @@ export function SettingsClient({
                         })
                       }
                       placeholder="Ex: Carlos Andrade"
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1646,7 +1630,7 @@ export function SettingsClient({
                         })
                       }
                       placeholder="carlos@filtramax.com.br"
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1666,7 +1650,7 @@ export function SettingsClient({
                         })
                       }
                       placeholder="••••••••"
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1679,7 +1663,7 @@ export function SettingsClient({
                       onChange={(e) =>
                         setNewUserForm({ ...newUserForm, role: e.target.value })
                       }
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     >
                       <option value="vendedor">Vendedor</option>
                       <option value="gerente">Gerente</option>
@@ -1701,7 +1685,7 @@ export function SettingsClient({
                         })
                       }
                       placeholder="Consultor Comercial"
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1721,7 +1705,7 @@ export function SettingsClient({
                         })
                       }
                       placeholder="(41) 99999-9999"
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1741,7 +1725,7 @@ export function SettingsClient({
                           })
                         }
                         placeholder="5,00"
-                        className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] pl-3.5 pr-8 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                        className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-3.5 pr-8 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                       />
                       <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#94A3B8] pointer-events-none">
                         %
@@ -1770,7 +1754,7 @@ export function SettingsClient({
                           })
                         }
                         placeholder="50.000,00"
-                        className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                        className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                       />
                     </div>
                   </div>
@@ -1780,7 +1764,7 @@ export function SettingsClient({
                   <button
                     type="button"
                     onClick={() => setShowNewUserForm(false)}
-                    className="px-4 py-2 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-[#94A3B8] hover:text-white transition cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-[#94A3B8] hover:text-white transition cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -1790,9 +1774,9 @@ export function SettingsClient({
                     className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-medium text-white transition disabled:opacity-50 cursor-pointer"
                   >
                     {creatingUser ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="transition-colors w-4 h-4 animate-spin" />
                     ) : (
-                      <UserPlus className="w-4 h-4" />
+                      <UserPlus className="transition-colors w-4 h-4" />
                     )}
                     <span>Criar Conta de Acesso</span>
                   </button>
@@ -1814,9 +1798,9 @@ export function SettingsClient({
                   <button
                     type="button"
                     onClick={() => setEditingMember(null)}
-                    className="text-xs text-[#94A3B8] hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="transition-colors text-xs text-[#94A3B8] hover:text-white inline-flex items-center gap-1 cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="transition-colors w-4 h-4" />
                     <span>Fechar</span>
                   </button>
                 </div>
@@ -1836,7 +1820,7 @@ export function SettingsClient({
                           full_name: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1854,7 +1838,7 @@ export function SettingsClient({
                           email: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1873,7 +1857,7 @@ export function SettingsClient({
                         })
                       }
                       placeholder="••••••••"
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1889,7 +1873,7 @@ export function SettingsClient({
                           role: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     >
                       <option value="vendedor">Vendedor</option>
                       <option value="gerente">Gerente</option>
@@ -1910,7 +1894,7 @@ export function SettingsClient({
                           job_title: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1929,7 +1913,7 @@ export function SettingsClient({
                           phone: formatPhoneMask(e.target.value),
                         })
                       }
-                      className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>
 
@@ -1948,7 +1932,7 @@ export function SettingsClient({
                             commission_rate: formatPercentMask(e.target.value),
                           })
                         }
-                        className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] pl-3.5 pr-8 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                        className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-3.5 pr-8 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                       />
                       <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#94A3B8] pointer-events-none">
                         %
@@ -1976,7 +1960,7 @@ export function SettingsClient({
                             ),
                           })
                         }
-                        className="w-full rounded-xl bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                        className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-10 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                       />
                     </div>
                   </div>
@@ -1986,7 +1970,7 @@ export function SettingsClient({
                   <button
                     type="button"
                     onClick={() => setEditingMember(null)}
-                    className="px-4 py-2 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-[#94A3B8] hover:text-white transition cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-[#94A3B8] hover:text-white transition cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -1996,9 +1980,9 @@ export function SettingsClient({
                     className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-white transition disabled:opacity-50 cursor-pointer"
                   >
                     {updatingUser ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="transition-colors w-4 h-4 animate-spin" />
                     ) : (
-                      <Save className="w-4 h-4" />
+                      <Save className="transition-colors w-4 h-4" />
                     )}
                     <span>Salvar Alterações</span>
                   </button>
@@ -2008,11 +1992,11 @@ export function SettingsClient({
           </div>
 
           {/* Lista de Membros da Equipe */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#1E1C2E] bg-[#0B0A10]/60 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                  <tr className="border-b border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10]/60 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                     <th className="py-3.5 px-5">Usuário</th>
                     <th className="py-3.5 px-4">Cargo</th>
                     <th className="py-3.5 px-4">Comissão (%)</th>
@@ -2074,14 +2058,14 @@ export function SettingsClient({
                                   )
                                 )
                               }
-                              className="rounded-lg bg-[#0B0A10] border border-[#1E1C2E] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#7C3AED]"
+                              className="rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#7C3AED]"
                             >
                               <option value="vendedor">Vendedor</option>
                               <option value="gerente">Gerente</option>
                               <option value="admin">Admin</option>
                             </select>
                           ) : (
-                            <span className="inline-flex px-2.5 py-1 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] text-xs font-medium text-slate-300">
+                            <span className="inline-flex px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-xs font-medium text-slate-300">
                               {ROLE_LABELS[member.role] || member.role}
                             </span>
                           )}
@@ -2116,7 +2100,7 @@ export function SettingsClient({
                                   )
                                 )
                               }}
-                              className="w-full rounded-lg bg-[#0B0A10] border border-[#1E1C2E] pl-2.5 pr-6 py-1.5 text-xs text-white text-right focus:outline-none focus:border-[#7C3AED]"
+                              className="w-full rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-2.5 pr-6 py-1.5 text-xs text-white text-right focus:outline-none focus:border-[#7C3AED]"
                             />
                             <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#94A3B8] pointer-events-none">
                               %
@@ -2156,7 +2140,7 @@ export function SettingsClient({
                                   )
                                 )
                               }}
-                              className="w-full rounded-lg bg-[#0B0A10] border border-[#1E1C2E] pl-8 pr-2.5 py-1.5 text-xs text-white text-right focus:outline-none focus:border-[#7C3AED]"
+                              className="w-full rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] pl-8 pr-2.5 py-1.5 text-xs text-white text-right focus:outline-none focus:border-[#7C3AED]"
                             />
                           </div>
                         </td>
@@ -2171,7 +2155,7 @@ export function SettingsClient({
                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-medium text-white transition disabled:opacity-50 cursor-pointer"
                               >
                                 {deletingMemberId === member.id ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <Loader2 className="transition-colors w-3.5 h-3.5 animate-spin" />
                                 ) : (
                                   <span>Confirmar</span>
                                 )}
@@ -2179,7 +2163,7 @@ export function SettingsClient({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-2.5 py-1.5 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] text-xs text-[#94A3B8] hover:text-white cursor-pointer"
+                                className="transition-colors px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-xs text-[#94A3B8] hover:text-white cursor-pointer"
                               >
                                 Não
                               </button>
@@ -2194,9 +2178,9 @@ export function SettingsClient({
                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1A1829] hover:bg-emerald-600 border border-[#1E1C2E] text-xs font-medium text-white transition disabled:opacity-50 cursor-pointer"
                               >
                                 {savingMemberId === member.id ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <Loader2 className="transition-colors w-3.5 h-3.5 animate-spin" />
                                 ) : (
-                                  <Save className="w-3.5 h-3.5" />
+                                  <Save className="transition-colors w-3.5 h-3.5" />
                                 )}
                                 <span>Salvar Metas</span>
                               </button>
@@ -2208,7 +2192,7 @@ export function SettingsClient({
                                   title="Editar nome, e-mail, cargo ou senha"
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1A1829] hover:bg-[#7C3AED] border border-[#1E1C2E] text-xs font-medium text-white transition cursor-pointer"
                                 >
-                                  <Pencil className="w-3.5 h-3.5" />
+                                  <Pencil className="transition-colors w-3.5 h-3.5" />
                                   <span>Editar</span>
                                 </button>
                               )}
@@ -2218,9 +2202,9 @@ export function SettingsClient({
                                   type="button"
                                   onClick={() => setConfirmDeleteId(member.id)}
                                   title="Excluir usuário"
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1A1829] hover:bg-red-600 border border-[#1E1C2E] text-xs font-medium text-red-300 hover:text-white transition cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1A1829] hover:bg-red-600 border border-[#1E1C2E] text-xs font-medium text-red-600 dark:text-red-300 hover:text-white transition cursor-pointer"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="transition-colors w-3.5 h-3.5" />
                                 </button>
                               )}
                             </div>

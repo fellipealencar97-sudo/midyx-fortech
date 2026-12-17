@@ -1,8 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react'
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+  Clock,
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { MidyxLogo } from '@/components/brand/MidyxLogo'
 
@@ -13,11 +21,24 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [inactivityNotice, setInactivityNotice] = useState(false)
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('reason') === 'inactivity') {
+        setInactivityNotice(true)
+      }
+    } catch {
+      // Ignora indisponibilidade de window
+    }
+  }, [])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setErrorMessage(null)
+    setInactivityNotice(false)
 
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({
@@ -26,9 +47,17 @@ export default function LoginPage() {
     })
 
     if (error) {
-      setErrorMessage('E-mail ou senha inválidos. Verifique suas credenciais e tente novamente.')
+      setErrorMessage(
+        'E-mail ou senha inválidos. Verifique suas credenciais e tente novamente.'
+      )
       setLoading(false)
       return
+    }
+
+    try {
+      window.localStorage.setItem('midyx-last-activity', String(Date.now()))
+    } catch {
+      // Ignora indisponibilidade de localStorage
     }
 
     router.push('/')
@@ -46,17 +75,31 @@ export default function LoginPage() {
         <div className="flex flex-col items-center text-center mb-8">
           <MidyxLogo showSubtitle size="lg" />
           <div className="mt-6">
-            <h1 className="text-xl font-semibold text-white">Bem-vindo de volta!</h1>
+            <h1 className="text-xl font-semibold text-white">
+              Bem-vindo de volta!
+            </h1>
             <p className="text-sm text-[#94A3B8] mt-1">
-              Acesse sua conta para continuar • <span className="text-slate-300 font-medium">FILTRAMAX</span>
+              Acesse sua conta para continuar •{' '}
+              <span className="text-slate-300 font-medium">FILTRAMAX</span>
             </p>
           </div>
         </div>
 
+        {/* Aviso de sessão encerrada por inatividade */}
+        {inactivityNotice && !errorMessage && (
+          <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-800 dark:text-amber-300">
+            <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              Sua sessão foi encerrada após 30 minutos de inatividade por
+              segurança. Faça login novamente para continuar.
+            </span>
+          </div>
+        )}
+
         {/* Alerta de erro */}
         {errorMessage && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-red-500/10 border border-red-500/30 p-3.5 text-xs text-red-300">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-red-500/10 border border-red-500/30 p-3.5 text-xs text-red-700 dark:text-red-300">
+            <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -64,7 +107,10 @@ export default function LoginPage() {
         {/* Formulário */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-xs font-medium text-[#94A3B8] mb-1.5">
+            <label
+              htmlFor="email"
+              className="block text-xs font-medium text-[#94A3B8] mb-1.5"
+            >
               E-mail corporativo
             </label>
             <div className="relative">
@@ -83,7 +129,10 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-xs font-medium text-[#94A3B8] mb-1.5">
+            <label
+              htmlFor="password"
+              className="block text-xs font-medium text-[#94A3B8] mb-1.5"
+            >
               Senha
             </label>
             <div className="relative">
@@ -101,10 +150,14 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white transition"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white transition cursor-pointer"
                 tabIndex={-1}
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>

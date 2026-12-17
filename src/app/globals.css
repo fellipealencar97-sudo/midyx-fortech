@@ -1,4 +1,32 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@keyframes midyxSplashLogo {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes midyxSplashText {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes midyxSplashBar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role='button'][aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
 
 :root {
   --bg-main: #0B0A10;
@@ -69,7 +97,15 @@ html.light .from-\[\#7C3AED\] .text-white,
 html.light .from-\[\#6366F1\] .text-white,
 html.light .bg-\[\#7C3AED\],
 html.light .from-\[\#7C3AED\],
-html.light .from-\[\#6366F1\] {
+html.light .from-\[\#6366F1\],
+html.light .bg-violet-600,
+html.light .bg-purple-600,
+html.light .bg-indigo-600,
+html.light .bg-emerald-600,
+html.light .bg-red-600,
+html.light .bg-blue-600,
+html.light .from-violet-600,
+html.light .from-purple-600 {
   color: #FFFFFF !important;
 }
 
@@ -78,7 +114,23 @@ html.light .from-\[\#7C3AED\] svg,
 html.light .from-\[\#6366F1\] span,
 html.light .from-\[\#6366F1\] svg,
 html.light .bg-\[\#7C3AED\] span,
-html.light .bg-\[\#7C3AED\] svg {
+html.light .bg-\[\#7C3AED\] svg,
+html.light .bg-violet-600 span,
+html.light .bg-violet-600 svg,
+html.light .bg-purple-600 span,
+html.light .bg-purple-600 svg,
+html.light .bg-indigo-600 span,
+html.light .bg-indigo-600 svg,
+html.light .bg-emerald-600 span,
+html.light .bg-emerald-600 svg,
+html.light .bg-red-600 span,
+html.light .bg-red-600 svg,
+html.light .bg-blue-600 span,
+html.light .bg-blue-600 svg,
+html.light .from-violet-600 span,
+html.light .from-violet-600 svg,
+html.light .from-purple-600 span,
+html.light .from-purple-600 svg {
   color: #FFFFFF !important;
 }
 
@@ -91,9 +143,9 @@ html.light .text-\[\#94A3B8\] {
   color: #475569 !important;
 }
 
-html.light input,
-html.light select,
-html.light textarea {
+html.light input:not(.bg-transparent),
+html.light select:not(.bg-transparent),
+html.light textarea:not(.bg-transparent) {
   background-color: #F8FAFC !important;
   color: #0F172A !important;
   border-color: #CBD5E1 !important;
@@ -139,11 +191,14 @@ html.light textarea {
   }
 
   #printable-quote,
-  #printable-quote * {
+  #printable-quote *,
+  #printable-clients,
+  #printable-clients * {
     visibility: visible !important;
   }
 
-  #printable-quote {
+  #printable-quote,
+  #printable-clients {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
@@ -155,5 +210,18 @@ html.light textarea {
     box-shadow: none !important;
     border-radius: 0 !important;
     background: #ffffff !important;
+  }
+
+  #printable-clients {
+    display: block !important;
+    color: #0f172a !important;
+  }
+
+  #printable-clients thead {
+    display: table-header-group;
+  }
+
+  #printable-clients tr {
+    break-inside: avoid;
   }
 }

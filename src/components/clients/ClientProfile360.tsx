@@ -91,7 +91,7 @@ const EVENT_TYPE_META: Record<
   nota: {
     label: 'Anotação',
     icon: MessageSquare,
-    badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+    badgeClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
   },
   ligacao: {
     label: 'Ligação',
@@ -101,22 +101,22 @@ const EVENT_TYPE_META: Record<
   visita: {
     label: 'Visita Técnica',
     icon: Briefcase,
-    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+    badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
   },
   mudanca_etapa: {
     label: 'Cadência',
     icon: Clock,
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
   },
   criacao: {
     label: 'Cadastro',
     icon: Building2,
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   },
   venda_fechada: {
     label: 'Venda Fechada',
     icon: ShoppingBag,
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   },
 }
 
@@ -404,7 +404,7 @@ export function ClientProfile360({
       <div className="flex items-center justify-between">
         <Link
           href="/clientes"
-          className="inline-flex items-center gap-2 text-sm text-[#94A3B8] hover:text-white transition"
+          className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Voltar para Clientes</span>
@@ -414,7 +414,7 @@ export function ClientProfile360({
           <button
             type="button"
             onClick={() => setIsEditing(!isEditing)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-white transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-slate-900 dark:text-white transition cursor-pointer"
           >
             <Edit3 className="w-3.5 h-3.5 text-[#A855F7]" />
             <span>{isEditing ? 'Cancelar Edição' : 'Editar Cadastro'}</span>
@@ -422,7 +422,7 @@ export function ClientProfile360({
 
           <Link
             href={`/propostas/nova?cliente=${client.id}`}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-medium text-slate-900 dark:text-white shadow-lg shadow-[#7C3AED]/25 transition"
           >
             <Plus className="w-4 h-4" />
             <span>Nova Proposta</span>
@@ -431,7 +431,7 @@ export function ClientProfile360({
       </div>
 
       {/* Cabeçalho Principal da Empresa */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -449,7 +449,7 @@ export function ClientProfile360({
               )}
             </div>
 
-            <h1 className="text-2xl font-bold text-white">{client.company_name}</h1>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{client.company_name}</h1>
             {client.trade_name && (
               <p className="text-sm text-[#94A3B8]">{client.trade_name}</p>
             )}
@@ -491,7 +491,7 @@ export function ClientProfile360({
                 value={client.kanban_stage}
                 disabled={currentUser.role === 'vendedor' && client.owner_id !== currentUser.id}
                 onChange={(e) => handleStageChange(e.target.value as KanbanStage)}
-                className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm font-medium text-white focus:outline-none focus:border-[#7C3AED]"
+                className="h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED]"
               >
                 {KANBAN_STAGES.map((st) => (
                   <option key={st.key} value={st.key}>
@@ -502,7 +502,7 @@ export function ClientProfile360({
               {currentUser.role === 'vendedor' && client.owner_id !== currentUser.id && <p className="mt-1 text-[10px] text-[#94A3B8]">Apenas o responsável pode alterar a cadência.</p>}
             </div>
 
-            <div className="px-4 py-2.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-right">
+            <div className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-right">
               <p className="text-[11px] text-[#94A3B8]">Total Comprado (Histórico)</p>
               <p className="text-base font-bold text-emerald-400">
                 {formatCurrency(totalPurchased)}
@@ -526,7 +526,7 @@ export function ClientProfile360({
                 onChange={(e) =>
                   setEditForm({ ...editForm, company_name: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -539,7 +539,7 @@ export function ClientProfile360({
                 onChange={(e) =>
                   setEditForm({ ...editForm, cnpj: formatCNPJ(e.target.value) })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -553,7 +553,7 @@ export function ClientProfile360({
                     segment: e.target.value as ClientSegment,
                   })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               >
                 {(Object.keys(SEGMENT_LABELS) as ClientSegment[]).map((seg) => (
                   <option key={seg} value={seg}>
@@ -572,7 +572,7 @@ export function ClientProfile360({
                 onChange={(e) =>
                   setEditForm({ ...editForm, phone: formatPhone(e.target.value) })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -582,7 +582,7 @@ export function ClientProfile360({
                 type="email"
                 value={editForm.email}
                 onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -592,7 +592,7 @@ export function ClientProfile360({
                 type="text"
                 value={editForm.city}
                 onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -603,7 +603,7 @@ export function ClientProfile360({
                 maxLength={2}
                 value={editForm.state}
                 onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
-                className="w-full h-10 px-3 uppercase rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 uppercase rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -617,7 +617,7 @@ export function ClientProfile360({
                 onChange={(e) =>
                   setEditForm({ ...editForm, next_follow_up: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -629,7 +629,7 @@ export function ClientProfile360({
                 rows={2}
                 value={editForm.notes}
                 onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
-                className="w-full p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -637,14 +637,14 @@ export function ClientProfile360({
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="px-4 py-2 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-xs font-medium text-[#94A3B8] hover:text-white cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="px-4 py-2 rounded-xl bg-[#7C3AED] text-xs font-medium text-white inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#7C3AED] text-xs font-medium text-slate-900 dark:text-white inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {savingEdit ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -672,14 +672,14 @@ export function ClientProfile360({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Coluna Esquerda: Timeline de Relacionamento */}
         <div className="xl:col-span-7 space-y-5">
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
-            <h2 className="text-base font-semibold text-white mb-4">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-4">
               Registrar Interação na Timeline
             </h2>
 
             <form onSubmit={handleAddTimelineEvent} className="space-y-3">
-              <div className="flex items-center gap-2 rounded-xl border border-[#1E1C2E] bg-[#0B0A10] p-1">
-                {([{ key: 'nota', label: 'Registrar Interação' }, { key: 'tarefa', label: 'Agendar Tarefa' }] as const).map((mode) => <button key={mode.key} type="button" onClick={() => setActivityMode(mode.key)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium border transition ${activityMode === mode.key ? 'bg-[#7C3AED] text-white border-[#7C3AED]' : 'bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E]'}`}>{mode.label}</button>)}
+              <div className="flex items-center gap-2 rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10] p-1">
+                {([{ key: 'nota', label: 'Registrar Interação' }, { key: 'tarefa', label: 'Agendar Tarefa' }] as const).map((mode) => <button key={mode.key} type="button" onClick={() => setActivityMode(mode.key)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium border transition ${activityMode === mode.key ? 'bg-[#7C3AED] text-white border-[#7C3AED]' : 'bg-slate-50 dark:bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E]'}`}>{mode.label}</button>)}
               </div>
               {activityMode === 'nota' ? <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -696,11 +696,7 @@ export function ClientProfile360({
                     onClick={() =>
                       setEventType(opt.key as 'nota' | 'ligacao' | 'visita' | 'whatsapp' | 'email' | 'reuniao')
                     }
-                    className={`inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-medium border transition cursor-pointer ${
-                      eventType === opt.key
-                        ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
-                        : 'bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E] hover:text-white'
-                    }`}
+                    className={`inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-medium border transition cursor-pointer ${ eventType === opt.key ? 'bg-[#7C3AED] text-white border-[#7C3AED]' : 'bg-slate-50 dark:bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E] hover:text-slate-900 dark:hover:text-white dark:text-white' }`}
                   >
                     <opt.icon className="h-3.5 w-3.5 shrink-0" />{opt.label}
                   </button>
@@ -713,24 +709,24 @@ export function ClientProfile360({
                   value={eventDescription}
                   onChange={(e) => setEventDescription(e.target.value)}
                   placeholder="Descreva o contato realizado, necessidade de filtros ou próximo passo..."
-                  className="flex-1 h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                  className="flex-1 h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
                 />
                 <button
                   type="submit"
                   disabled={postingEvent || !eventDescription.trim()}
-                  className="px-4 h-10 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-xs font-medium text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="px-4 h-10 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-xs font-medium text-slate-900 dark:text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Registrar</span>
                 </button>
               </div>
-              </> : <div className="space-y-3 rounded-xl border border-[#1E1C2E] bg-[#0B0A10]/60 p-4">
-                <input required value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="Descrição / título da tarefa" className="h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3.5 text-sm text-white placeholder:text-slate-600" />
+              </> : <div className="space-y-3 rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10]/60 p-4">
+                <input required value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="Descrição / título da tarefa" className="h-10 w-full rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10] px-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-600" />
                 <div><label className="mb-1 block text-xs text-[#94A3B8]">Data e hora</label><TaskDateTimePicker value={taskDueDate} onChange={setTaskDueDate} disabled={postingEvent} /></div>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><label className="text-xs text-[#94A3B8]">Canal / Tipo<select value={taskType} onChange={(e) => setTaskType(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{[['follow_up','Follow-up'],['whatsapp','WhatsApp'],['ligacao','Ligação'],['email','E-mail'],['reuniao','Reunião']].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label><label className="text-xs text-[#94A3B8]">Prioridade<select value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white"><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label>{canAssignTasks && <label className="block text-xs text-[#94A3B8]">Responsável<select value={taskAssignee} onChange={(e) => setTaskAssignee(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{teamMembers.map((member) => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}</select></label>}</div>
-                <textarea value={taskNotes} onChange={(e) => setTaskNotes(e.target.value)} rows={2} placeholder="Observações opcionais" className="w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600" />
-                {taskError && <p role="alert" className="text-xs text-red-300">{taskError}</p>}
-                <div className="flex justify-end border-t border-[#1E1C2E] pt-3"><button type="submit" disabled={postingEvent || !taskTitle.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 text-xs font-medium text-white disabled:opacity-50"><Calendar className="h-3.5 w-3.5" />Agendar tarefa</button></div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><label className="text-xs text-[#94A3B8]">Canal / Tipo<select value={taskType} onChange={(e) => setTaskType(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10] px-3 text-sm text-slate-900 dark:text-white">{[['follow_up','Follow-up'],['whatsapp','WhatsApp'],['ligacao','Ligação'],['email','E-mail'],['reuniao','Reunião']].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label><label className="text-xs text-[#94A3B8]">Prioridade<select value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10] px-3 text-sm text-slate-900 dark:text-white"><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label>{canAssignTasks && <label className="block text-xs text-[#94A3B8]">Responsável<select value={taskAssignee} onChange={(e) => setTaskAssignee(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10] px-3 text-sm text-slate-900 dark:text-white">{teamMembers.map((member) => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}</select></label>}</div>
+                <textarea value={taskNotes} onChange={(e) => setTaskNotes(e.target.value)} rows={2} placeholder="Observações opcionais" className="w-full rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-600" />
+                {taskError && <p role="alert" className="text-xs text-red-600 dark:text-red-300">{taskError}</p>}
+                <div className="flex justify-end border-t border-[#1E1C2E] pt-3"><button type="submit" disabled={postingEvent || !taskTitle.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 text-xs font-medium text-slate-900 dark:text-white disabled:opacity-50"><Calendar className="h-3.5 w-3.5" />Agendar tarefa</button></div>
               </div>}
             </form>
 
@@ -757,9 +753,9 @@ export function ClientProfile360({
                     return (
                       <div
                         key={item.id}
-                        className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] flex items-start gap-3"
+                        className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] flex items-start gap-3"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-[#13121D] border border-[#1E1C2E] flex items-center justify-center text-[#A855F7] shrink-0 mt-0.5">
+                        <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] flex items-center justify-center text-[#A855F7] shrink-0 mt-0.5">
                           <Icon className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -790,18 +786,18 @@ export function ClientProfile360({
         {/* Coluna Direita: Contatos Decisores + Propostas + Vendas */}
         <div className="xl:col-span-5 space-y-6">
           {/* Card Contatos Decisores */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-[#A855F7]" />
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   Contatos Decisores ({contacts.length})
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowNewContact(!showNewContact)}
-                className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer inline-flex items-center gap-1"
               >
                 {showNewContact ? (
                   <X className="w-3.5 h-3.5" />
@@ -816,7 +812,7 @@ export function ClientProfile360({
             {showNewContact && (
               <form
                 onSubmit={handleAddContact}
-                className="mb-4 p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] space-y-2.5"
+                className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] space-y-2.5"
               >
                 <input
                   type="text"
@@ -826,7 +822,7 @@ export function ClientProfile360({
                   onChange={(e) =>
                     setNewContact({ ...newContact, name: e.target.value })
                   }
-                  className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                  className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -836,7 +832,7 @@ export function ClientProfile360({
                     onChange={(e) =>
                       setNewContact({ ...newContact, role: e.target.value })
                     }
-                    className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                    className="h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                   />
                   <input
                     type="text"
@@ -848,7 +844,7 @@ export function ClientProfile360({
                         phone: formatPhone(e.target.value),
                       })
                     }
-                    className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                    className="h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                   />
                 </div>
                 <input
@@ -858,12 +854,12 @@ export function ClientProfile360({
                   onChange={(e) =>
                     setNewContact({ ...newContact, email: e.target.value })
                   }
-                  className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                  className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                 />
                 <button
                   type="submit"
                   disabled={savingContact}
-                  className="w-full h-9 rounded-lg bg-[#7C3AED] text-xs font-medium text-white cursor-pointer"
+                  className="w-full h-9 rounded-lg bg-[#7C3AED] text-xs font-medium text-slate-900 dark:text-white cursor-pointer"
                 >
                   {savingContact ? 'Salvando...' : 'Salvar Contato'}
                 </button>
@@ -882,7 +878,7 @@ export function ClientProfile360({
                     <form
                       key={c.id}
                       onSubmit={handleUpdateContact}
-                      className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#7C3AED]/60 space-y-2.5"
+                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#7C3AED]/60 space-y-2.5"
                     >
                       <input
                         type="text"
@@ -895,7 +891,7 @@ export function ClientProfile360({
                             name: e.target.value,
                           })
                         }
-                        className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                        className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <input
@@ -908,7 +904,7 @@ export function ClientProfile360({
                               role: e.target.value,
                             })
                           }
-                          className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                          className="h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                         />
                         <input
                           type="text"
@@ -920,7 +916,7 @@ export function ClientProfile360({
                               phone: formatPhone(e.target.value),
                             })
                           }
-                          className="h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                          className="h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                         />
                       </div>
                       <input
@@ -933,20 +929,20 @@ export function ClientProfile360({
                             email: e.target.value,
                           })
                         }
-                        className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                        className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                       />
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setEditingContactId(null)}
-                          className="px-3 py-1.5 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-[#94A3B8] hover:text-white cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white cursor-pointer"
                         >
                           Cancelar
                         </button>
                         <button
                           type="submit"
                           disabled={updatingContact}
-                          className="px-3 py-1.5 rounded-lg bg-[#7C3AED] text-xs font-medium text-white inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#7C3AED] text-xs font-medium text-slate-900 dark:text-white inline-flex items-center gap-1 cursor-pointer"
                         >
                           {updatingContact ? (
                             <Loader2 className="w-3 h-3 animate-spin" />
@@ -960,10 +956,10 @@ export function ClientProfile360({
                   ) : (
                     <div
                       key={c.id}
-                      className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] flex items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-white truncate">
+                        <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
                           {c.name}{' '}
                           {c.role && (
                             <span className="text-xs font-normal text-[#94A3B8]">
@@ -982,7 +978,7 @@ export function ClientProfile360({
                           type="button"
                           onClick={() => startEditingContact(c)}
                           title="Editar contato"
-                          className="text-slate-400 hover:text-[#A855F7] transition cursor-pointer"
+                          className="text-slate-600 dark:text-slate-400 hover:text-[#A855F7] transition cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -990,7 +986,7 @@ export function ClientProfile360({
                           type="button"
                           onClick={() => handleDeleteContact(c.id)}
                           title="Remover contato"
-                          className="text-slate-500 hover:text-red-400 transition cursor-pointer"
+                          className="text-slate-600 dark:text-slate-600 dark:text-slate-400 hover:text-red-400 transition cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1003,17 +999,17 @@ export function ClientProfile360({
           </div>
 
           {/* Card Propostas do Cliente */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#A855F7]" />
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   Propostas ({quotes.length})
                 </h2>
               </div>
               <Link
                 href={`/propostas/nova?cliente=${client.id}`}
-                className="text-xs font-medium text-[#A855F7] hover:text-white"
+                className="text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer"
               >
                 + Nova
               </Link>
@@ -1029,17 +1025,17 @@ export function ClientProfile360({
                   <Link
                     key={q.id}
                     href={`/propostas/${q.id}`}
-                    className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 flex items-center justify-between transition"
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 flex items-center justify-between transition"
                   >
                     <div>
-                      <p className="text-sm font-medium text-white">
+                      <p className="text-sm font-medium text-slate-900 dark:text-white">
                         Proposta #{q.quote_number}
                       </p>
                       <p className="text-[11px] text-[#94A3B8] uppercase">
                         {q.status} • {formatShortDate(q.created_at)}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold text-white">
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
                       {formatCurrency(q.total_amount)}
                     </span>
                   </Link>
@@ -1049,10 +1045,10 @@ export function ClientProfile360({
           </div>
 
           {/* Card Vendas Fechadas */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
             <div className="flex items-center gap-2 mb-4">
               <ShoppingBag className="w-4 h-4 text-emerald-400" />
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 Pedidos Fechados ({sales.length})
               </h2>
             </div>
@@ -1066,10 +1062,10 @@ export function ClientProfile360({
                 {sales.map((s) => (
                   <div
                     key={s.id}
-                    className="p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] flex items-center justify-between"
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] flex items-center justify-between"
                   >
                     <div>
-                      <p className="text-sm font-medium text-white">
+                      <p className="text-sm font-medium text-slate-900 dark:text-white">
                         Pedido #{s.sale_number}
                       </p>
                       <p className="text-[11px] text-[#94A3B8]">

@@ -112,9 +112,9 @@ export function NewClientModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl">
         {/* Cabeçalho */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#13121D] border-b border-[#1E1C2E]">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white dark:bg-[#13121D] border-b border-[#1E1C2E]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/30 flex items-center justify-center text-[#A855F7]">
               <Building2 className="w-4 h-4" />
@@ -130,7 +130,7 @@ export function NewClientModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] text-[#94A3B8] hover:text-white flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-[#94A3B8] hover:text-white flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -138,7 +138,7 @@ export function NewClientModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div className="flex items-start gap-2.5 rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-xs text-red-300">
+            <div className="flex items-start gap-2.5 rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-xs text-red-600 dark:text-red-300">
               <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -156,7 +156,7 @@ export function NewClientModal({
                 placeholder="Ex: Metalúrgica Sul Industrial Ltda"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
 
@@ -169,7 +169,7 @@ export function NewClientModal({
                 placeholder="Ex: MetalSul"
                 value={tradeName}
                 onChange={(e) => setTradeName(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
 
@@ -180,7 +180,7 @@ export function NewClientModal({
   placeholder="00.000.000/0001-00"
   value={cnpj}
   onChange={(e) => setCnpj(formatCNPJ(e.target.value))}
-  className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+  className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
 />
             </div>
 
@@ -191,7 +191,7 @@ export function NewClientModal({
               <select
                 value={segment}
                 onChange={(e) => setSegment(e.target.value as ClientSegment)}
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
               >
                 {(Object.keys(SEGMENT_LABELS) as ClientSegment[]).map((segKey) => (
                   <option key={segKey} value={segKey}>
@@ -208,7 +208,7 @@ export function NewClientModal({
               <select
                 value={kanbanStage}
                 onChange={(e) => setKanbanStage(e.target.value as KanbanStage)}
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
               >
                 {KANBAN_STAGES.map((st) => (
                   <option key={st.key} value={st.key}>
@@ -227,7 +227,7 @@ export function NewClientModal({
   placeholder="(41) 99999-0000"
   value={phone}
   onChange={(e) => setPhone(formatPhone(e.target.value))}
-  className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+  className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
 />
             </div>
 
@@ -240,7 +240,7 @@ export function NewClientModal({
                 placeholder="compras@empresa.com.br"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
 
@@ -252,7 +252,7 @@ export function NewClientModal({
                   placeholder="Curitiba"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                  className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
                 />
               </div>
               <div>
@@ -263,7 +263,7 @@ export function NewClientModal({
                   placeholder="PR"
                   value={stateUf}
                   onChange={(e) => setStateUf(e.target.value)}
-                  className="w-full h-10 px-3 text-center uppercase rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                  className="w-full h-10 px-3 text-center uppercase rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                 />
               </div>
             </div>
@@ -276,7 +276,7 @@ export function NewClientModal({
                 type="date"
                 value={nextFollowUp}
                 onChange={(e) => setNextFollowUp(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
 
@@ -288,7 +288,7 @@ export function NewClientModal({
                 <select
                   value={ownerId}
                   onChange={(e) => setOwnerId(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                 >
                   {sellers.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -314,21 +314,21 @@ export function NewClientModal({
                 placeholder="Nome do contato"
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
-                className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                className="h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
               />
               <input
                 type="text"
                 placeholder="Cargo (Ex: Comprador)"
                 value={contactRole}
                 onChange={(e) => setContactRole(e.target.value)}
-                className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+                className="h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
               />
               <input
   type="text"
   placeholder="(41) 99999-0000"
   value={contactPhone}
   onChange={(e) => setContactPhone(formatPhone(e.target.value))}
-  className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+  className="h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
 />
             </div>
           </div>
@@ -343,7 +343,7 @@ export function NewClientModal({
               placeholder="Ex: Possui 2 cabines de pintura líquida; troca trimestral de manta G3 e filtro absoluto..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+              className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
             />
           </div>
 
@@ -352,7 +352,7 @@ export function NewClientModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm font-medium text-[#94A3B8] hover:text-white transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm font-medium text-[#94A3B8] hover:text-white transition cursor-pointer"
             >
               Cancelar
             </button>

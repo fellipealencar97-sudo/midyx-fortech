@@ -21,12 +21,12 @@ export async function requireUserProfile(): Promise<UserProfile> {
 
   if (error || !profile) {
     await supabase.auth.signOut()
-    redirect('/login?error=perfil_indisponivel')
+    redirect('/login?reason=inactive')
   }
 
   if (!profile.active) {
     await supabase.auth.signOut()
-    redirect('/login?error=conta_inativa')
+    redirect('/login?reason=inactive')
   }
 
   return profile as UserProfile

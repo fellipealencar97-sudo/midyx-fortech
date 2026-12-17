@@ -12,13 +12,13 @@ async function getAuthenticatedContext() {
     return { error: 'Sessão expirada. Faça login novamente.', status: 401 }
   }
 
-  const { data: requesterProfile } = await supabase
+  const { data: requesterProfile, error: profileError } = await supabase
     .from('profiles')
     .select('role, active')
     .eq('id', user.id)
     .single()
 
-  if (!requesterProfile || requesterProfile.active === false) {
+  if (profileError || !requesterProfile || requesterProfile.active !== true) {
     return {
       error: 'Seu perfil está inativo ou não possui permissão de acesso.',
       status: 403,
@@ -175,7 +175,9 @@ export async function PATCH(request: Request) {
       )
     }
 
-    const { user, isAdmin, isGerente, adminAuthClient } = authCheck
+    const { user, requesterProfile, adminAuthClient } = authCheck
+    const isAdmin = requesterProfile.role === 'admin'
+    const isGerente = requesterProfile.role === 'gerente'
     const body = await request.json()
     const targetId = String(body.id ?? '').trim()
 
@@ -197,8 +199,14 @@ export async function PATCH(request: Request) {
 
     // Gerente editando outro membro da equipe: pode gerenciar apenas metas e comissão
     if (isGerente && !isSelf) {
-      const commissionRate = Number(body.commission_rate ?? 5)
-      const defaultMonthlyGoal = Number(body.default_monthly_goal ?? 50000)
+      const { role: _discardedRole, ...gerenteEditableFields } = body
+      void _discardedRole
+      const commissionRate = Number(
+        gerenteEditableFields.commission_rate ?? 5
+      )
+      const defaultMonthlyGoal = Number(
+        gerenteEditableFields.default_monthly_goal ?? 50000
+      )
 
       const { data: updatedGoalProfile, error: goalUpdateError } =
         await adminAuthClient
@@ -224,7 +232,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ user: updatedGoalProfile }, { status: 200 })
     }
 
-    // Fluxo de Admin (qualquer usuário) ou Usuário editando o próprio perfil
+    // Admin pode editar qualquer perfil; os demais só podem editar o próprio perfil.
     const fullName = String(body.full_name ?? '').trim()
     const email = String(body.email ?? '').trim().toLowerCase()
     const password = String(body.password ?? '').trim()
@@ -290,13 +298,14 @@ export async function PATCH(request: Request) {
         : null
     }
 
-    // Somente admin altera cargos
+    // Somente admin altera cargos, inclusive no próprio perfil.
     if (isAdmin && ['admin', 'gerente', 'vendedor'].includes(body.role)) {
       profileUpdatePayload.role = body.role
     }
 
-    // Admin ou Gerente podem atualizar comissão e meta mensal
-    if (isAdmin || isGerente) {
+    // Admin altera comissão e meta em qualquer perfil. Gerente só pode alterar
+    // esses campos no ramo de outro membro da equipe acima.
+    if (isAdmin) {
       const commissionRate = Number(body.commission_rate ?? 5)
       const defaultMonthlyGoal = Number(body.default_monthly_goal ?? 50000)
 

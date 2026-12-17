@@ -214,7 +214,7 @@ export function ProductsCatalog({
             onClick={openNewModal}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="transition-colors w-4 h-4" />
             <span>Novo Item</span>
           </button>
         )}
@@ -230,15 +230,15 @@ export function ProductsCatalog({
           <button
             type="button"
             onClick={() => setFeedbackError(null)}
-            className="text-amber-300 hover:text-white cursor-pointer"
+            className="transition-colors text-amber-700 dark:text-amber-300 hover:text-white cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="transition-colors w-4 h-4" />
           </button>
         </div>
       )}
 
       {/* Filtros */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 bg-[#13121D] border border-[#1E1C2E] p-3.5 rounded-2xl">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-3.5 rounded-2xl">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -246,14 +246,14 @@ export function ProductsCatalog({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por código SKU, filtro, manta ou serviço técnico..."
-            className="w-full h-10 pl-10 pr-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+            className="w-full h-10 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
           />
         </div>
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+          className="h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
         >
           <option value="todas">Todas as Categorias</option>
           {PRODUCT_CATEGORIES.map((cat) => (
@@ -265,7 +265,7 @@ export function ProductsCatalog({
       </div>
 
       {/* Tabela de Produtos e Serviços */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -304,11 +304,7 @@ export function ProductsCatalog({
                         <div className="flex items-center gap-2">
                           <p className="font-semibold text-white">{product.name}</p>
                           <span
-                            className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                              serviceBadge
-                                ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-                                : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-                            }`}
+                            className={`text-[10px] font-medium px-2 py-0.5 rounded border ${ serviceBadge ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' : 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30' }`}
                           >
                             {serviceBadge ? 'Serviço' : 'Produto'}
                           </span>
@@ -320,7 +316,7 @@ export function ProductsCatalog({
                         )}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-md bg-[#0B0A10] border border-[#1E1C2E] text-slate-300">
+                        <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-md bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-slate-300">
                           <Tag className="w-3 h-3 text-[#7C3AED]" />
                           {product.category}
                         </span>
@@ -333,11 +329,7 @@ export function ProductsCatalog({
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         <span
-                          className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
-                            product.active
-                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                              : 'bg-slate-500/15 text-slate-400 border-slate-500/30'
-                          }`}
+                          className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${ product.active ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-slate-500/15 text-slate-400 border-slate-500/30' }`}
                         >
                           {product.active ? 'Ativo' : 'Inativo'}
                         </span>
@@ -350,7 +342,7 @@ export function ProductsCatalog({
                               onClick={() => openEditModal(product)}
                               className="inline-flex items-center gap-1 text-xs font-medium text-[#A855F7] hover:text-white transition cursor-pointer"
                             >
-                              <Pencil className="w-3.5 h-3.5" />
+                              <Pencil className="transition-colors w-3.5 h-3.5" />
                               <span>Editar</span>
                             </button>
 
@@ -360,12 +352,12 @@ export function ProductsCatalog({
                                 disabled={deletingId === product.id}
                                 onClick={() => handleDeleteProduct(product)}
                                 title="Excluir item (restrito a Administrador)"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-red-400 hover:text-red-300 disabled:opacity-50 transition cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-red-400 hover:text-red-600 dark:text-red-300 disabled:opacity-50 transition cursor-pointer"
                               >
                                 {deletingId === product.id ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <Loader2 className="transition-colors w-3.5 h-3.5 animate-spin" />
                                 ) : (
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="transition-colors w-3.5 h-3.5" />
                                 )}
                                 <span>Excluir</span>
                               </button>
@@ -385,7 +377,7 @@ export function ProductsCatalog({
       {/* Modal Novo / Editar Item */}
       {isModalOpen && canManage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E1C2E]">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/30 flex items-center justify-center text-[#A855F7]">
@@ -399,9 +391,9 @@ export function ProductsCatalog({
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] text-[#94A3B8] hover:text-white flex items-center justify-center cursor-pointer"
+                className="transition-colors w-8 h-8 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-[#94A3B8] hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="transition-colors w-4 h-4" />
               </button>
             </div>
 
@@ -416,7 +408,7 @@ export function ProductsCatalog({
                     placeholder="FMX-001"
                     value={form.sku}
                     onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white uppercase"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white uppercase"
                   />
                 </div>
 
@@ -430,7 +422,7 @@ export function ProductsCatalog({
                     placeholder="Ex: Manta Filtrante G3 ou Troca de Filtros"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
                   />
                 </div>
               </div>
@@ -445,7 +437,7 @@ export function ProductsCatalog({
                     onChange={(e) =>
                       setForm({ ...form, category: e.target.value })
                     }
-                    className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
                   >
                     {PRODUCT_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -462,7 +454,7 @@ export function ProductsCatalog({
                   <select
                     value={form.unit}
                     onChange={(e) => setForm({ ...form, unit: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
                   >
                     {PRODUCT_UNITS.map((u) => (
                       <option key={u} value={u}>
@@ -494,7 +486,7 @@ export function ProductsCatalog({
                           base_price: formatCurrencyInput(e.target.value),
                         })
                       }
-                      className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                      className="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
                     />
                   </div>
                 </div>
@@ -508,7 +500,7 @@ export function ProductsCatalog({
                     onChange={(e) =>
                       setForm({ ...form, active: e.target.value === 'true' })
                     }
-                    className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
                   >
                     <option value="true">Ativo (Disponível)</option>
                     <option value="false">Inativo (Oculto)</option>
@@ -527,7 +519,7 @@ export function ProductsCatalog({
                   onChange={(e) =>
                     setForm({ ...form, description: e.target.value })
                   }
-                  className="w-full p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                  className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
                 />
               </div>
 
@@ -535,19 +527,19 @@ export function ProductsCatalog({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-xs font-medium text-[#94A3B8] hover:text-white cursor-pointer"
+                  className="transition-colors px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-xs font-medium text-[#94A3B8] hover:text-white cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-xs font-medium text-white inline-flex items-center gap-1.5 cursor-pointer"
+                  className="transition-colors hover:bg-slate-100 dark:hover:bg-[#1A1829] px-4 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-xs font-medium text-white inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   {saving ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="transition-colors w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="transition-colors w-3.5 h-3.5" />
                   )}
                   <span>Salvar Item</span>
                 </button>

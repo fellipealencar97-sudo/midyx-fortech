@@ -50,27 +50,27 @@ const SALE_STATUS_CONFIG: Record<
 > = {
   faturamento_pendente: {
     label: 'Aguardando Faturamento',
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
     icon: Clock,
   },
   em_producao: {
     label: 'Em Separação / Produção',
-    badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+    badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
     icon: ShoppingBag,
   },
   faturado: {
     label: 'Faturado (NF Emitida)',
-    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+    badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
     icon: Receipt,
   },
   entregue: {
     label: 'Entregue / Concluído',
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
     icon: Truck,
   },
   cancelado: {
     label: 'Cancelado',
-    badgeClass: 'bg-red-500/15 text-red-300 border-red-500/30',
+    badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30',
     icon: XCircle,
   },
 }
@@ -196,7 +196,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             Pedidos de Venda
           </h1>
           <p className="text-sm text-[#94A3B8] mt-0.5">
@@ -206,7 +206,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
 
         <Link
           href="/propostas"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-white transition"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-slate-900 dark:text-white transition"
         >
           <FileCheck2 className="w-4 h-4 text-[#A855F7]" />
           <span>Ver Propostas Comerciais</span>
@@ -214,7 +214,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center gap-2.5 text-xs text-red-300">
+        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center gap-2.5 text-xs text-red-600 dark:text-red-300">
           <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -222,12 +222,12 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
 
       {/* KPIs de Vendas */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Pedidos Fechados</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
-          <p className="text-2xl font-bold text-white mt-2">
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
             {metrics.totalCount}
           </p>
           <p className="text-[11px] text-[#94A3B8] mt-1">
@@ -235,7 +235,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Volume Total Vendido</span>
             <TrendingUp className="w-4 h-4 text-[#A855F7]" />
@@ -248,12 +248,12 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Aguardando Faturamento</span>
             <Clock className="w-4 h-4 text-amber-400" />
           </div>
-          <p className="text-2xl font-bold text-amber-300 mt-2">
+          <p className="text-2xl font-bold text-amber-700 dark:text-amber-300 mt-2">
             {formatCurrency(metrics.pendingRevenue)}
           </p>
           <p className="text-[11px] text-[#94A3B8] mt-1">
@@ -261,12 +261,12 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Ticket Médio</span>
             <ShoppingBag className="w-4 h-4 text-indigo-400" />
           </div>
-          <p className="text-2xl font-bold text-white mt-2">
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
             {formatCurrency(metrics.avgTicket)}
           </p>
           <p className="text-[11px] text-[#94A3B8] mt-1">
@@ -284,14 +284,14 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nº do pedido, empresa, CNPJ ou NF-e..."
-            className="w-full h-10 pl-10 pr-4 rounded-xl bg-[#13121D] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
+            className="w-full h-10 pl-10 pr-4 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED]"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 px-3.5 rounded-xl bg-[#13121D] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+          className="h-10 px-3.5 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED]"
         >
           <option value="todos">Todos os Status</option>
           <option value="faturamento_pendente">Aguardando Faturamento</option>
@@ -304,19 +304,19 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
 
       {/* Tabela de Pedidos */}
       {filteredSales.length === 0 ? (
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-12 text-center space-y-3">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-12 text-center space-y-3">
           <ShoppingBag className="w-10 h-10 text-[#94A3B8] mx-auto opacity-50" />
-          <h3 className="text-base font-semibold text-white">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
             Nenhum pedido de venda encontrado
           </h3>
           <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
             Quando você aprovar uma proposta comercial em{' '}
-            <strong className="text-white">/propostas</strong>, o pedido de
+            <strong className="text-slate-900 dark:text-white">/propostas</strong>, o pedido de
             venda aparecerá automaticamente aqui.
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -340,13 +340,13 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
                     <tr
                       key={sale.id}
                       onClick={() => router.push(`/vendas/${sale.id}`)}
-                      className="hover:bg-[#1A1829]/80 transition cursor-pointer group"
+                      className="hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#1A1829]/80 transition cursor-pointer group"
                     >
                       <td className="py-3.5 px-4 font-mono text-xs font-bold">
                         <Link
                           href={`/vendas/${sale.id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-[#A855F7] group-hover:text-white underline-offset-4 hover:underline transition"
+                          className="text-[#A855F7] group-hover:text-slate-900 dark:hover:text-white dark:text-white underline-offset-4 hover:underline transition"
                         >
                           #PED-{String(sale.sale_number).padStart(4, '0')}
                         </Link>
@@ -357,7 +357,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
                           <Link
                             href={`/clientes/${sale.client.id}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="font-medium text-white hover:text-[#A855F7] transition block"
+                            className="font-medium text-slate-900 dark:text-white hover:text-[#A855F7] transition block"
                           >
                             {sale.client.company_name}
                           </Link>
@@ -386,12 +386,12 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
                               value={nfInput}
                               onChange={(e) => setNfInput(e.target.value)}
                               placeholder="Nº NF"
-                              className="w-24 h-7 px-2 rounded bg-[#0B0A10] border border-[#7C3AED] text-xs text-white"
+                              className="w-24 h-7 px-2 rounded bg-slate-50 dark:bg-[#0B0A10] border border-[#7C3AED] text-xs text-slate-900 dark:text-white"
                             />
                             <button
                               type="button"
                               onClick={() => handleSaveInvoice(sale.id)}
-                              className="px-2 h-7 rounded bg-[#7C3AED] text-[11px] font-medium text-white cursor-pointer"
+                              className="transition-colors hover:bg-slate-100 dark:hover:bg-[#1A1829] px-2 h-7 rounded bg-[#7C3AED] text-[11px] font-medium text-slate-900 dark:text-white cursor-pointer"
                             >
                               OK
                             </button>
@@ -403,7 +403,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
                               setEditingNfId(sale.id)
                               setNfInput(sale.invoice_number ?? '')
                             }}
-                            className="text-xs px-2.5 py-1 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-300 transition cursor-pointer"
+                            className="text-xs px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-700 dark:text-slate-300 transition cursor-pointer"
                           >
                             {sale.invoice_number
                               ? `NF ${sale.invoice_number}`
@@ -422,7 +422,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
                           onChange={(e) =>
                             handleStatusChange(sale.id, e.target.value)
                           }
-                          className={`h-8 px-2.5 rounded-lg border text-xs font-medium bg-[#0B0A10] focus:outline-none cursor-pointer ${statusInfo.badgeClass}`}
+                          className={`h-8 px-2.5 rounded-lg border text-xs font-medium bg-slate-50 dark:bg-[#0B0A10] focus:outline-none cursor-pointer ${statusInfo.badgeClass}`}
                         >
                           <option value="faturamento_pendente">
                             Aguardando Faturamento
@@ -445,7 +445,7 @@ export function SalesListClient({ initialSales }: { initialSales: SaleRow[] }) {
                           <Link
                             href={`/propostas/${sale.quote.id}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 text-xs text-[#94A3B8] hover:text-white transition"
+                            className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white transition"
                           >
                             <span>
                               #ORC-

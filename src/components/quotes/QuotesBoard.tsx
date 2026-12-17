@@ -3,6 +3,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
   Plus,
   Search,
@@ -26,11 +27,15 @@ import type { UserProfile } from '@/types/database'
 interface QuotesBoardProps {
   initialQuotes: QuoteListItem[]
   currentUser: UserProfile
+  initialClientId?: string | null
+  initialClient?: { id: string; company_name: string } | null
 }
 
-export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
+export function QuotesBoard({ initialQuotes, currentUser, initialClientId = null, initialClient = null }: QuotesBoardProps) {
   const router = useRouter()
   const isAdmin = currentUser.role === 'admin'
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   const [quotes, setQuotes] = useState<QuoteListItem[]>(initialQuotes)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -72,7 +77,16 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
     setDeletingId(quote.id)
     const supabase = createClient()
 
-    await supabase.from('quote_items').delete().eq('quote_id', quote.id)
+    const { error: itemsError } = await supabase
+      .from('quote_items')
+      .delete()
+      .eq('quote_id', quote.id)
+
+    if (itemsError) {
+      setDeletingId(null)
+      window.alert(`Não foi possível excluir os itens da proposta: ${itemsError.message}`)
+      return
+    }
 
     const { error } = await supabase
       .from('quotes')
@@ -97,6 +111,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
     const normalizedNum = term.replace(/[#orcORC-]/g, '').trim()
 
     return quotes.filter((q) => {
+      if (initialClientId && q.client_id !== initialClientId) return false
       const matchesStatus =
         statusFilter === 'todas' || q.status === statusFilter
       if (!matchesStatus) return false
@@ -121,7 +136,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
 
       return matchNumber || matchClient || matchCity
     })
-  }, [quotes, search, statusFilter])
+  }, [quotes, search, statusFilter, initialClientId])
 
   const searchSuggestions = useMemo(() => {
     if (!search.trim()) return []
@@ -141,7 +156,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Propostas Comerciais</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Propostas Comerciais</h1>
           <p className="text-sm text-[#94A3B8] mt-0.5">
             Orçamentos técnicos FILTRAMAX • {filteredQuotes.length}{' '}
             {filteredQuotes.length === 1 ? 'proposta' : 'propostas'}
@@ -150,28 +165,29 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
 
         <Link
           href="/propostas/nova"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-slate-900 dark:text-white shadow-lg shadow-[#7C3AED]/25 transition"
         >
           <Plus className="w-4 h-4" />
           <span>Nova Proposta</span>
         </Link>
       </div>
+      {initialClientId && initialClient && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-950 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-100"><span>Exibindo propostas de: <Link className="font-semibold underline underline-offset-2" href={`/clientes/${initialClient.id}`}>{initialClient.company_name}</Link></span><button type="button" onClick={() => { const params = new URLSearchParams(searchParams.toString()); params.delete('cliente'); router.replace(`${pathname}${params.size ? `?${params}` : ''}`) }} className="font-medium underline underline-offset-2 transition-colors hover:text-violet-700 dark:hover:text-white">Limpar filtro / Ver todas</button></div>}
 
       {/* Cards de Resumo */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
           <p className="text-xs text-[#94A3B8]">Total de Propostas</p>
-          <p className="text-2xl font-bold text-white mt-1">
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
             {quotes.length}
           </p>
         </div>
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
           <p className="text-xs text-[#94A3B8]">Em Negociação (Enviadas/Rascunho)</p>
           <p className="text-2xl font-bold text-indigo-400 mt-1">
             {formatCurrency(pipelineTotal)}
           </p>
         </div>
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
           <p className="text-xs text-[#94A3B8]">Propostas Aprovadas</p>
           <p className="text-2xl font-bold text-emerald-400 mt-1">
             {formatCurrency(approvedTotal)}
@@ -180,7 +196,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
       </div>
 
       {/* Filtros com Sugestão em Tempo Real */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 bg-[#13121D] border border-[#1E1C2E] p-3.5 rounded-2xl">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-3.5 rounded-2xl">
         <div ref={searchBoxRef} className="relative flex-1">
           <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -195,7 +211,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
               setIsDropdownOpen(val.trim().length > 0)
             }}
             placeholder="Buscar por número (#ORC-0004), razão social ou cidade do cliente..."
-            className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED] transition"
+            className="w-full h-10 pl-10 pr-9 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED] transition"
           />
           {search && (
             <button
@@ -205,15 +221,15 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                 setIsDropdownOpen(false)
               }}
               title="Limpar busca"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white cursor-pointer"
+              className="transition-colors absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="transition-colors w-4 h-4" />
             </button>
           )}
 
           {/* Lista Suspensa de Sugestões de Propostas */}
           {isDropdownOpen && search.trim().length > 0 && (
-            <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-72 overflow-y-auto divide-y divide-[#1E1C2E]">
+            <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-72 overflow-y-auto divide-y divide-[#1E1C2E]">
               {searchSuggestions.length === 0 ? (
                 <div className="px-4 py-3.5 text-xs text-[#94A3B8]">
                   Nenhuma proposta encontrada para &ldquo;{search}&rdquo;.
@@ -234,25 +250,25 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                         setIsDropdownOpen(false)
                         router.push(`/propostas/${q.id}`)
                       }}
-                      className="w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#1A1829] transition cursor-pointer"
+                      className="w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-[#1A1829] transition cursor-pointer"
                     >
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-white truncate">
-                          <span className="text-[#A855F7] font-mono mr-1.5">
+                      <div className="transition-colors min-w-0">
+                        <p className="transition-colors text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          <span className="transition-colors text-[#A855F7] font-mono mr-1.5">
                             #ORC-{String(q.quote_number).padStart(4, '0')}
                           </span>
                           {clientObj?.company_name || 'Cliente'}
                         </p>
-                        <p className="text-[11px] text-[#94A3B8] truncate">
+                        <p className="transition-colors text-[11px] text-[#94A3B8] truncate">
                           {formatShortDate(q.created_at)} • {statusMeta.label}
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="text-xs font-bold text-emerald-400">
+                      <div className="transition-colors flex items-center gap-2.5 shrink-0">
+                        <span className="transition-colors text-xs font-bold text-emerald-400">
                           {formatCurrency(q.total_amount)}
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#94A3B8]" />
+                        <ArrowRight className="transition-colors w-3.5 h-3.5 text-[#94A3B8]" />
                       </div>
                     </button>
                   )
@@ -265,7 +281,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+          className="h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED]"
         >
           <option value="todas">Todos os Status</option>
           {(Object.keys(QUOTE_STATUS_META) as QuoteStatus[]).map((st) => (
@@ -277,7 +293,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
       </div>
 
       {/* Tabela de Propostas */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -301,7 +317,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                     className="py-12 text-center text-sm text-[#94A3B8]"
                   >
                     Nenhuma proposta encontrada. Clique em{' '}
-                    <strong className="text-white">+ Nova Proposta</strong> para
+                    <strong className="text-slate-900 dark:text-white">+ Nova Proposta</strong> para
                     criar o primeiro orçamento.
                   </td>
                 </tr>
@@ -320,9 +336,9 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                     <tr
                       key={q.id}
                       onClick={() => router.push(`/propostas/${q.id}`)}
-                      className="hover:bg-[#1A1829]/80 transition cursor-pointer group"
+                      className="hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#1A1829]/80 transition cursor-pointer group"
                     >
-                      <td className="py-3.5 px-5 font-semibold text-white whitespace-nowrap">
+                      <td className="py-3.5 px-5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                         <span className="inline-flex items-center gap-1.5 group-hover:text-[#A855F7] transition">
                           <FileText className="w-4 h-4 text-[#7C3AED]" />#
                           {q.quote_number}
@@ -331,9 +347,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2">
                           <Building2 className="w-3.5 h-3.5 text-[#94A3B8] shrink-0" />
-                          <span className="font-medium text-white">
-                            {clientObj?.company_name || 'Cliente'}
-                          </span>
+                          {clientObj?.company_name ? <Link href={`/clientes/${q.client_id}`} onClick={(event) => event.stopPropagation()} className="font-medium text-slate-900 dark:text-white hover:text-violet-700 dark:text-violet-300 hover:underline">{clientObj.company_name}</Link> : <span className="font-medium text-slate-900 dark:text-white">Cliente</span>}
                         </div>
                       </td>
                       {currentUser.role !== 'vendedor' && (
@@ -354,7 +368,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                           {statusMeta.label}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-semibold text-white whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                         {formatCurrency(q.total_amount)}
                       </td>
                       <td
@@ -364,7 +378,7 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                         <div className="inline-flex items-center justify-end gap-3">
                           <Link
                             href={`/propostas/${q.id}`}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#A855F7] hover:text-white transition"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer transition"
                           >
                             <span>Abrir Proposta</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -376,12 +390,12 @@ export function QuotesBoard({ initialQuotes, currentUser }: QuotesBoardProps) {
                               disabled={deletingId === q.id}
                               onClick={() => handleDeleteQuote(q)}
                               title="Excluir proposta (Admin)"
-                              className="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer disabled:opacity-50"
                             >
                               {deletingId === q.id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                <Loader2 className="transition-colors w-3.5 h-3.5 animate-spin" />
                               ) : (
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="transition-colors w-3.5 h-3.5" />
                               )}
                             </button>
                           )}

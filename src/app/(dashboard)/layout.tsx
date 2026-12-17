@@ -1,7 +1,7 @@
 import { requireUserProfile } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
-import { Sidebar } from '@/components/layout/Sidebar'
-import { Topbar } from '@/components/layout/Topbar'
+import { InactivityGuard } from '@/components/auth/InactivityGuard'
+import { DashboardShell } from '@/components/layout/DashboardShell'
 
 export default async function DashboardLayout({
   children,
@@ -18,14 +18,9 @@ export default async function DashboardLayout({
     .eq('is_read', false)
 
   return (
-    <div className="min-h-screen bg-[#0B0A10] text-[#F8FAFC] flex">
-      <Sidebar profile={profile} />
-      <div className="flex-1 pl-64 flex flex-col min-w-0">
-        <Topbar profile={profile} unreadNotificationsCount={count ?? 0} />
-        <main className="flex-1 p-8 max-w-[1600px] w-full mx-auto">
-          {children}
-        </main>
-      </div>
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0A10] text-[#F8FAFC] flex">
+      <InactivityGuard />
+      <DashboardShell profile={profile} unreadNotificationsCount={count ?? 0}>{children}</DashboardShell>
     </div>
   )
 }

@@ -68,27 +68,27 @@ const SALE_STATUS_META: Record<
 > = {
   faturamento_pendente: {
     label: 'Aguardando Faturamento',
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
     icon: Clock,
   },
   em_producao: {
     label: 'Em Separação / Produção',
-    badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+    badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
     icon: ShoppingBag,
   },
   faturado: {
     label: 'Faturado (NF Emitida)',
-    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+    badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
     icon: Receipt,
   },
   entregue: {
     label: 'Entregue / Concluído',
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
     icon: Truck,
   },
   cancelado: {
     label: 'Cancelado',
-    badgeClass: 'bg-red-500/15 text-red-300 border-red-500/30',
+    badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30',
     icon: XCircle,
   },
 }
@@ -192,7 +192,7 @@ export function SaleDetailView({
         <div className="flex items-center gap-3">
           <Link
             href="/vendas"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-[#94A3B8] hover:text-white transition"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white transition"
             title="Voltar para Pedidos de Venda"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -200,7 +200,7 @@ export function SaleDetailView({
 
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold text-white font-mono">
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
                 #PED-{String(sale.sale_number).padStart(4, '0')}
               </h1>
               <span
@@ -223,13 +223,13 @@ export function SaleDetailView({
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Seletor de Status Operacional */}
-          <div className="flex items-center gap-2 bg-[#13121D] border border-[#1E1C2E] px-3 py-1.5 rounded-xl">
+          <div className="flex items-center gap-2 bg-white dark:bg-[#13121D] border border-[#1E1C2E] px-3 py-1.5 rounded-xl">
             <span className="text-xs text-[#94A3B8]">Status:</span>
             <select
               disabled={updatingStatus}
               value={sale.status}
               onChange={(e) => handleStatusChange(e.target.value)}
-              className="h-8 px-2 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] focus:border-[#7C3AED] text-xs font-medium text-white focus:outline-none cursor-pointer"
+              className="h-8 px-2 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] focus:border-[#7C3AED] text-xs font-medium text-slate-900 dark:text-white focus:outline-none cursor-pointer"
             >
               <option value="faturamento_pendente">Aguardando Faturamento</option>
               <option value="em_producao">Em Separação / Produção</option>
@@ -245,7 +245,7 @@ export function SaleDetailView({
           {sale.quote && (
             <Link
               href={`/propostas/${sale.quote.id}`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-white transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-slate-900 dark:text-white transition"
             >
               <FileText className="w-4 h-4 text-[#A855F7]" />
               <span>
@@ -260,11 +260,7 @@ export function SaleDetailView({
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-2xl border flex items-center gap-2 text-xs ${
-            feedback.type === 'error'
-              ? 'bg-red-500/10 border-red-500/30 text-red-300'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-          }`}
+          className={`p-3.5 rounded-2xl border flex items-center gap-2 text-xs ${ feedback.type === 'error' ? 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300' }`}
         >
           {feedback.type === 'error' ? (
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -277,7 +273,7 @@ export function SaleDetailView({
 
       {/* Cards de Resumo Financeiro e Operacional */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Valor Total do Pedido</span>
             <ShoppingBag className="w-4 h-4 text-emerald-400" />
@@ -290,12 +286,12 @@ export function SaleDetailView({
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Comissão Calculada</span>
             <Award className="w-4 h-4 text-[#A855F7]" />
           </div>
-          <p className="text-2xl font-bold text-white mt-2">
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
             {formatCurrency(commissionAmount)}
           </p>
           <p className="text-[11px] text-[#94A3B8] mt-1">
@@ -303,7 +299,7 @@ export function SaleDetailView({
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Nota Fiscal (NF-e)</span>
             <Receipt className="w-4 h-4 text-purple-400" />
@@ -315,20 +311,20 @@ export function SaleDetailView({
                 value={nfInput}
                 onChange={(e) => setNfInput(e.target.value)}
                 placeholder="Nº NF-e"
-                className="w-full h-8 px-2.5 rounded-lg bg-[#0B0A10] border border-[#7C3AED] text-xs text-white focus:outline-none"
+                className="w-full h-8 px-2.5 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#7C3AED] text-xs text-slate-900 dark:text-white focus:outline-none"
               />
               <button
                 type="button"
                 disabled={savingNf}
                 onClick={handleSaveInvoice}
-                className="px-2.5 h-8 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-xs font-medium text-white cursor-pointer"
+                className="px-2.5 h-8 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-xs font-medium text-slate-900 dark:text-white cursor-pointer"
               >
                 {savingNf ? '...' : 'OK'}
               </button>
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2 mt-2">
-              <p className="text-xl font-bold text-white">
+              <p className="text-xl font-bold text-slate-900 dark:text-white">
                 {sale.invoice_number ? `NF ${sale.invoice_number}` : 'Pendente'}
               </p>
               <button
@@ -337,7 +333,7 @@ export function SaleDetailView({
                   setNfInput(sale.invoice_number ?? '')
                   setEditingNf(true)
                 }}
-                className="text-[11px] px-2.5 py-1 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-[#A855F7] hover:text-white transition cursor-pointer"
+                className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-[#A855F7] hover:text-slate-900 dark:hover:text-white dark:text-white transition cursor-pointer"
               >
                 {sale.invoice_number ? 'Editar' : '+ Informar'}
               </button>
@@ -350,12 +346,12 @@ export function SaleDetailView({
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E]">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E]">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>Prazo de Entrega</span>
             <Truck className="w-4 h-4 text-indigo-400" />
           </div>
-          <p className="text-xl font-bold text-white mt-2">
+          <p className="text-xl font-bold text-slate-900 dark:text-white mt-2">
             {sale.delivery_time || 'A combinar'}
           </p>
           <p className="text-[11px] text-[#94A3B8] mt-1">
@@ -366,18 +362,18 @@ export function SaleDetailView({
 
       {/* Bloco Cliente + Condições Comerciais */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
+        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-[#A855F7]" />
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 Dados do Cliente
               </h2>
             </div>
             {sale.client && (
               <Link
                 href={`/clientes/${sale.client.id}`}
-                className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 transition"
+                className="text-xs font-medium text-[#A855F7] hover:text-slate-900 dark:hover:text-white dark:text-white inline-flex items-center gap-1 transition"
               >
                 <span>Abrir ficha do cliente</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -389,7 +385,7 @@ export function SaleDetailView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm">
               <div>
                 <p className="text-xs text-[#94A3B8]">Razão Social</p>
-                <p className="font-medium text-white mt-0.5">
+                <p className="font-medium text-slate-900 dark:text-white mt-0.5">
                   {sale.client.company_name}
                 </p>
               </div>
@@ -423,10 +419,10 @@ export function SaleDetailView({
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
           <div className="flex items-center gap-2">
             <CreditCard className="w-4 h-4 text-[#A855F7]" />
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Informações do Pedido
             </h2>
           </div>
@@ -437,7 +433,7 @@ export function SaleDetailView({
                 <User className="w-3.5 h-3.5" />
                 Responsável
               </span>
-              <span className="font-medium text-white">
+              <span className="font-medium text-slate-900 dark:text-white">
                 {sale.owner?.full_name || 'Não identificado'}
               </span>
             </div>
@@ -447,25 +443,25 @@ export function SaleDetailView({
                 <Calendar className="w-3.5 h-3.5" />
                 Data de Fechamento
               </span>
-              <span className="font-medium text-white">
+              <span className="font-medium text-slate-900 dark:text-white">
                 {new Date(sale.closed_at).toLocaleDateString('pt-BR')}
               </span>
             </div>
 
             <div className="flex items-center justify-between py-2">
               <span className="text-xs text-[#94A3B8]">Pagamento</span>
-              <span className="font-medium text-white">
+              <span className="font-medium text-slate-900 dark:text-white">
                 {sale.payment_terms || 'Não especificado'}
               </span>
             </div>
           </div>
 
           {sale.notes && (
-            <div className="p-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-1">
                 Observações do Pedido
               </p>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 {sale.notes}
               </p>
             </div>
@@ -474,11 +470,11 @@ export function SaleDetailView({
       </div>
 
       {/* Itens do Pedido (via Proposta de Origem) */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
         <div className="p-6 border-b border-[#1E1C2E] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Package className="w-4 h-4 text-[#A855F7]" />
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Itens do Pedido
             </h2>
           </div>
@@ -496,7 +492,7 @@ export function SaleDetailView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#1E1C2E] bg-[#0B0A10]/60 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                <tr className="border-b border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10]/60 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                   <th className="py-3.5 px-6">Produto / Especificação</th>
                   <th className="py-3.5 px-6 text-right">Qtd.</th>
                   <th className="py-3.5 px-6 text-right">Valor Unitário</th>
@@ -512,9 +508,9 @@ export function SaleDetailView({
                   )
 
                   return (
-                    <tr key={item.id} className="hover:bg-[#161522] transition">
+                    <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-[#161522] transition">
                       <td className="py-3.5 px-6">
-                        <p className="font-medium text-white">
+                        <p className="font-medium text-slate-900 dark:text-white">
                           {item.product_name ||
                             item.description ||
                             item.name ||
@@ -526,13 +522,13 @@ export function SaleDetailView({
                           </p>
                         )}
                       </td>
-                      <td className="py-3.5 px-6 text-right text-slate-300">
+                      <td className="py-3.5 px-6 text-right text-slate-700 dark:text-slate-300">
                         {qty}
                       </td>
-                      <td className="py-3.5 px-6 text-right text-slate-300">
+                      <td className="py-3.5 px-6 text-right text-slate-700 dark:text-slate-300">
                         {formatCurrency(unitPrice)}
                       </td>
-                      <td className="py-3.5 px-6 text-right font-semibold text-white">
+                      <td className="py-3.5 px-6 text-right font-semibold text-slate-900 dark:text-white">
                         {formatCurrency(subtotal)}
                       </td>
                     </tr>

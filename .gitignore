@@ -23,6 +23,16 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
+
+# local secrets and credentials
+.env
+.env.*
+!.env.example
+*service-role*
+*secret*
 
 # debug
 npm-debug.log*
@@ -30,12 +40,17 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local backups and temporary files
+*.bak
+*.backup
+*.old
+*.orig
+*.tmp
+*.log

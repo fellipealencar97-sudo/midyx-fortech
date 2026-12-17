@@ -504,7 +504,7 @@ export function ReportsClient({
   return (
     <div className="space-y-6">
       {/* Cabeçalho + Filtros + Exportação */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-7 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-7 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
         <div className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#7C3AED]/15 blur-3xl" />
 
         <div className="relative z-10 border-l-4 border-[#7C3AED] pl-4">
@@ -512,7 +512,7 @@ export function ReportsClient({
             <BarChart3 className="w-3.5 h-3.5" />
             <span>Inteligência Comercial</span>
           </div>
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
             Relatórios & Performance
           </h1>
           <p className="text-sm text-[#94A3B8] mt-1">
@@ -524,18 +524,18 @@ export function ReportsClient({
 
         <div className="relative z-10 flex flex-wrap items-center gap-3">
           {/* Filtro de Período */}
-          <div className="flex items-center gap-2 bg-[#0B0A10] border border-[#1E1C2E] rounded-xl px-3 py-2">
+          <div className="flex items-center gap-2 bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] rounded-xl px-3 py-2">
             <Calendar className="w-4 h-4 text-[#A855F7]" />
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value as PeriodFilter)}
-              className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
+              className="bg-transparent text-sm text-slate-900 dark:text-white focus:outline-none cursor-pointer"
             >
               {PERIOD_OPTIONS.map((opt) => (
                 <option
                   key={opt.value}
                   value={opt.value}
-                  className="bg-[#13121D] text-white"
+                  className="bg-white dark:bg-[#13121D] text-slate-900 dark:text-white"
                 >
                   {opt.label}
                 </option>
@@ -545,19 +545,19 @@ export function ReportsClient({
 
           {/* Filtro de Vendedor / Equipe (apenas Gestor / Admin) */}
           {isManagerOrAdmin && (
-            <div className="flex items-center gap-2 bg-[#0B0A10] border border-[#1E1C2E] rounded-xl px-3 py-2">
+            <div className="flex items-center gap-2 bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] rounded-xl px-3 py-2">
               <Filter className="w-4 h-4 text-[#A855F7]" />
               <select
                 value={selectedOwner}
                 onChange={(e) => setSelectedOwner(e.target.value)}
-                className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
+                className="bg-transparent text-sm text-slate-900 dark:text-white focus:outline-none cursor-pointer"
               >
-                <option value="all" className="bg-[#13121D] text-white">
+                <option value="all" className="bg-white dark:bg-[#13121D] text-slate-900 dark:text-white">
                   Toda a Equipe
                 </option>
                 <option
                   value="only_vendedores"
-                  className="bg-[#13121D] text-white"
+                  className="bg-white dark:bg-[#13121D] text-slate-900 dark:text-white"
                 >
                   Somente Vendedores
                 </option>
@@ -565,7 +565,7 @@ export function ReportsClient({
                   <option
                     key={member.id}
                     value={member.id}
-                    className="bg-[#13121D] text-white"
+                    className="bg-white dark:bg-[#13121D] text-slate-900 dark:text-white"
                   >
                     {member.full_name}
                   </option>
@@ -579,9 +579,9 @@ export function ReportsClient({
             type="button"
             onClick={handleExportCSV}
             disabled={filteredSales.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium text-slate-900 dark:text-white shadow-lg shadow-[#7C3AED]/25 transition cursor-pointer"
           >
-            <Download className="w-4 h-4" />
+            <Download className="transition-colors w-4 h-4" />
             <span>Exportar CSV</span>
           </button>
         </div>
@@ -589,7 +589,7 @@ export function ReportsClient({
 
       {/* 4 Cards de KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
               Faturamento no Período
@@ -598,7 +598,7 @@ export function ReportsClient({
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white mt-3">
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
             {formatCurrency(kpis.totalRevenue)}
           </p>
           <p className="text-xs text-[#94A3B8] mt-1.5">
@@ -607,7 +607,7 @@ export function ReportsClient({
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
               Ticket Médio
@@ -616,7 +616,7 @@ export function ReportsClient({
               <Receipt className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white mt-3">
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
             {formatCurrency(kpis.averageTicket)}
           </p>
           <p className="text-xs text-[#94A3B8] mt-1.5">
@@ -624,7 +624,7 @@ export function ReportsClient({
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
               Conversão de Propostas
@@ -633,7 +633,7 @@ export function ReportsClient({
               <Percent className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white mt-3">
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-3">
             {kpis.conversionRate}%
           </p>
           <p className="text-xs text-[#94A3B8] mt-1.5">
@@ -642,7 +642,7 @@ export function ReportsClient({
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
               Comissão Acumulada
@@ -663,12 +663,10 @@ export function ReportsClient({
       {/* Gráfico Comparativo + Ranking da Equipe */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <div
-          className={`${
-            isManagerOrAdmin ? 'xl:col-span-7' : 'xl:col-span-12'
-          } rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6`}
+          className={`${ isManagerOrAdmin ? 'xl:col-span-7' : 'xl:col-span-12' } rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6`}
         >
           <div className="mb-6">
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Evolução Mensal — Últimos 6 Meses
             </h2>
             <p className="text-xs text-[#94A3B8] mt-0.5">
@@ -679,10 +677,10 @@ export function ReportsClient({
         </div>
 
         {isManagerOrAdmin && (
-          <div className="xl:col-span-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col">
+          <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col">
             <div className="flex items-center justify-between mb-5">
               <div>
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   {selectedOwner === 'only_vendedores'
                     ? 'Ranking dos Vendedores'
                     : 'Ranking da Equipe'}
@@ -697,9 +695,9 @@ export function ReportsClient({
             </div>
 
             {teamRanking.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 rounded-xl bg-[#0B0A10]/70 border border-[#1E1C2E]">
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 rounded-xl bg-slate-50 dark:bg-[#0B0A10]/70 border border-[#1E1C2E]">
                 <Users className="w-8 h-8 text-[#94A3B8] mb-2 opacity-60" />
-                <p className="text-sm text-slate-300">
+                <p className="text-sm text-slate-700 dark:text-slate-300">
                   Nenhum membro encontrado para este filtro
                 </p>
               </div>
@@ -710,23 +708,19 @@ export function ReportsClient({
                     key={member.id}
                     type="button"
                     onClick={() => setModalMemberId(member.id)}
-                    className="w-full text-left p-3.5 rounded-xl bg-[#0B0A10]/80 border border-[#1E1C2E] hover:border-[#7C3AED]/60 hover:bg-[#1A1829]/80 flex items-center justify-between gap-3 transition cursor-pointer group"
+                    className="w-full text-left p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10]/80 border border-[#1E1C2E] hover:border-[#7C3AED]/60 hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#1A1829]/80 flex items-center justify-between gap-3 transition cursor-pointer group"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="transition-colors flex items-center gap-3 min-w-0">
                       <span
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                          index === 0
-                            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                            : 'bg-[#13121D] text-[#94A3B8] border border-[#1E1C2E]'
-                        }`}
+                        className={`transition-colors w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${ index === 0 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-white dark:bg-[#13121D] text-[#94A3B8] border-[#1E1C2E]' }`}
                       >
                         #{index + 1}
                       </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-white group-hover:text-[#A855F7] transition truncate">
+                      <div className="transition-colors min-w-0">
+                        <p className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-[#A855F7] transition truncate">
                           {member.full_name}
                         </p>
-                        <p className="text-xs text-[#94A3B8]">
+                        <p className="transition-colors text-xs text-[#94A3B8]">
                           {member.count}{' '}
                           {member.count === 1 ? 'venda' : 'vendas'} · Ticket{' '}
                           {formatCurrency(member.ticket)}
@@ -734,16 +728,16 @@ export function ReportsClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <div className="text-right">
-                        <p className="text-sm font-bold text-white">
+                    <div className="transition-colors flex items-center gap-2.5 shrink-0">
+                      <div className="transition-colors text-right">
+                        <p className="transition-colors text-sm font-bold text-slate-900 dark:text-white">
                           {formatCurrency(member.revenue)}
                         </p>
-                        <p className="text-[11px] text-emerald-400">
+                        <p className="transition-colors text-[11px] text-emerald-400">
                           {member.goalPercent}% da meta
                         </p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#94A3B8] group-hover:text-white group-hover:translate-x-0.5 transition" />
+                      <ChevronRight className="w-4 h-4 text-[#94A3B8] group-hover:text-slate-900 dark:hover:text-white dark:text-white group-hover:translate-x-0.5 transition" />
                     </div>
                   </button>
                 ))}
@@ -754,17 +748,17 @@ export function ReportsClient({
       </div>
 
       {/* Tabela Detalhada de Vendas no Período (Clicável para /vendas/[id]) */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
         <div className="p-6 border-b border-[#1E1C2E] flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Detalhamento de Vendas Fechadas
             </h2>
             <p className="text-xs text-[#94A3B8] mt-0.5">
               Clique em uma venda para visualizar os detalhes completos do pedido
             </p>
           </div>
-          <span className="text-xs text-[#94A3B8] bg-[#0B0A10] border border-[#1E1C2E] px-3 py-1.5 rounded-lg">
+          <span className="text-xs text-[#94A3B8] bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3 py-1.5 rounded-lg">
             {filteredSales.length}{' '}
             {filteredSales.length === 1 ? 'registro' : 'registros'}
           </span>
@@ -772,7 +766,7 @@ export function ReportsClient({
 
         {filteredSales.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm font-medium text-slate-300">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Nenhuma venda encontrada para os filtros selecionados
             </p>
             <p className="text-xs text-[#94A3B8] mt-1">
@@ -783,7 +777,7 @@ export function ReportsClient({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#1E1C2E] bg-[#0B0A10]/60 text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider">
+                <tr className="border-b border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10]/60 text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider">
                   <th className="py-3.5 px-6">Data</th>
                   <th className="py-3.5 px-6">Cliente</th>
                   <th className="py-3.5 px-6">Responsável</th>
@@ -811,18 +805,18 @@ export function ReportsClient({
                     <tr
                       key={sale.id}
                       onClick={() => router.push(`/vendas/${sale.id}`)}
-                      className="hover:bg-[#1A1829]/80 transition cursor-pointer group"
+                      className="hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#1A1829]/80 transition cursor-pointer group"
                     >
                       <td className="py-3.5 px-6 text-[#94A3B8] whitespace-nowrap">
                         {formatShortDate(sale.closed_at)}
                       </td>
-                      <td className="py-3.5 px-6 font-medium text-white group-hover:text-[#A855F7] transition">
+                      <td className="py-3.5 px-6 font-medium text-slate-900 dark:text-white group-hover:text-[#A855F7] transition">
                         {sale.client_name || 'Cliente não identificado'}
                       </td>
-                      <td className="py-3.5 px-6 text-slate-300">
+                      <td className="py-3.5 px-6 text-slate-700 dark:text-slate-300">
                         {owner?.full_name || currentUser.full_name}
                       </td>
-                      <td className="py-3.5 px-6 text-right font-semibold text-white whitespace-nowrap">
+                      <td className="py-3.5 px-6 text-right font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                         {formatCurrency(Number(sale.total_amount ?? 0))}
                       </td>
                       <td className="py-3.5 px-6 text-right font-medium text-emerald-400 whitespace-nowrap">
@@ -832,7 +826,7 @@ export function ReportsClient({
                         <Link
                           href={`/vendas/${sale.id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#A855F7] group-hover:text-white transition"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#A855F7] group-hover:text-slate-900 dark:hover:text-white dark:text-white transition"
                         >
                           <span>Abrir</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -855,7 +849,7 @@ export function ReportsClient({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl rounded-2xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl overflow-hidden my-8"
+            className="w-full max-w-3xl rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl overflow-hidden my-8"
           >
             {/* Cabeçalho do Modal */}
             <div className="p-6 border-b border-[#1E1C2E] bg-[#0F0E17] flex items-start justify-between gap-4">
@@ -865,11 +859,11 @@ export function ReportsClient({
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold text-white">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                       {modalMemberDetail.member.full_name}
                     </h3>
                     {modalMemberDetail.rankPosition !== null && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                         #{modalMemberDetail.rankPosition} no Ranking
                       </span>
                     )}
@@ -878,7 +872,7 @@ export function ReportsClient({
                     {ROLE_LABELS[modalMemberDetail.member.role] ||
                       modalMemberDetail.member.role}{' '}
                     • Comissão base:{' '}
-                    <span className="text-white font-medium">
+                    <span className="text-slate-900 dark:text-white font-medium">
                       {modalMemberDetail.member.commission_rate ?? 5}%
                     </span>{' '}
                     • Filtro:{' '}
@@ -893,9 +887,9 @@ export function ReportsClient({
                 type="button"
                 onClick={() => setModalMemberId(null)}
                 title="Fechar (Esc)"
-                className="p-2 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-[#94A3B8] hover:text-white transition cursor-pointer"
+                className="p-2 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white transition cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="transition-colors w-4 h-4" />
               </button>
             </div>
 
@@ -903,12 +897,12 @@ export function ReportsClient({
             <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
               {/* Indicadores Individuais */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                   <p className="text-[11px] text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
                     Faturado
                   </p>
-                  <p className="text-lg font-bold text-white mt-1.5">
+                  <p className="text-lg font-bold text-slate-900 dark:text-white mt-1.5">
                     {formatCurrency(modalMemberDetail.revenue)}
                   </p>
                   <p className="text-[11px] text-[#94A3B8] mt-0.5">
@@ -919,7 +913,7 @@ export function ReportsClient({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                   <p className="text-[11px] text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-3.5 h-3.5 text-[#A855F7]" />
                     Meta no Período
@@ -932,12 +926,12 @@ export function ReportsClient({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                   <p className="text-[11px] text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
                     <FileCheck2 className="w-3.5 h-3.5 text-indigo-400" />
                     Conversão
                   </p>
-                  <p className="text-lg font-bold text-white mt-1.5">
+                  <p className="text-lg font-bold text-slate-900 dark:text-white mt-1.5">
                     {modalMemberDetail.conversionRate}%
                   </p>
                   <p className="text-[11px] text-[#94A3B8] mt-0.5">
@@ -946,12 +940,12 @@ export function ReportsClient({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E]">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E]">
                   <p className="text-[11px] text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
                     <Award className="w-3.5 h-3.5 text-amber-400" />
                     Comissão
                   </p>
-                  <p className="text-lg font-bold text-amber-300 mt-1.5">
+                  <p className="text-lg font-bold text-amber-700 dark:text-amber-300 mt-1.5">
                     {formatCurrency(modalMemberDetail.commission)}
                   </p>
                   <p className="text-[11px] text-[#94A3B8] mt-0.5">
@@ -963,7 +957,7 @@ export function ReportsClient({
               {/* Lista de Vendas Fechadas pelo Usuário no Período */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-[#A855F7]" />
                     <span>
                       Vendas Fechadas no Período ({modalMemberDetail.count})
@@ -975,11 +969,11 @@ export function ReportsClient({
                 </div>
 
                 {modalMemberDetail.salesList.length === 0 ? (
-                  <div className="p-6 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-center text-xs text-[#94A3B8]">
+                  <div className="p-6 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-center text-xs text-[#94A3B8]">
                     Nenhuma venda fechada por este usuário no período selecionado.
                   </div>
                 ) : (
-                  <div className="rounded-xl bg-[#0B0A10] border border-[#1E1C2E] overflow-hidden">
+                  <div className="rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] overflow-hidden">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-[#1E1C2E] text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
@@ -997,19 +991,19 @@ export function ReportsClient({
                               setModalMemberId(null)
                               router.push(`/vendas/${sale.id}`)
                             }}
-                            className="hover:bg-[#13121D] transition cursor-pointer group"
+                            className="hover:bg-white dark:bg-[#13121D] transition cursor-pointer group"
                           >
                             <td className="py-2.5 px-4 text-[#94A3B8] whitespace-nowrap">
                               {formatShortDate(sale.closed_at)}
                             </td>
-                            <td className="py-2.5 px-4 font-medium text-white group-hover:text-[#A855F7] transition">
+                            <td className="py-2.5 px-4 font-medium text-slate-900 dark:text-white group-hover:text-[#A855F7] transition">
                               {sale.client_name || 'Cliente não identificado'}
                             </td>
                             <td className="py-2.5 px-4 text-right font-semibold text-emerald-400 whitespace-nowrap">
                               {formatCurrency(Number(sale.total_amount ?? 0))}
                             </td>
                             <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                              <span className="inline-flex items-center gap-1 text-[#A855F7] group-hover:text-white font-medium">
+                              <span className="inline-flex items-center gap-1 text-[#A855F7] group-hover:text-slate-900 dark:hover:text-white dark:text-white font-medium">
                                 <span>Ver</span>
                                 <ArrowUpRight className="w-3.5 h-3.5" />
                               </span>
@@ -1031,7 +1025,7 @@ export function ReportsClient({
                   setSelectedOwner(modalMemberDetail.member.id)
                   setModalMemberId(null)
                 }}
-                className="px-4 py-2 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/40 hover:bg-[#7C3AED]/25 text-xs font-medium text-[#A855F7] hover:text-white transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/40 hover:bg-[#7C3AED]/25 text-xs font-medium text-[#A855F7] hover:text-slate-900 dark:hover:text-white dark:text-white transition cursor-pointer"
               >
                 Filtrar relatório inteiro por este usuário
               </button>
@@ -1039,7 +1033,7 @@ export function ReportsClient({
               <button
                 type="button"
                 onClick={() => setModalMemberId(null)}
-                className="px-4 py-2 rounded-xl bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-slate-300 hover:text-white transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white dark:text-white transition cursor-pointer"
               >
                 Fechar
               </button>

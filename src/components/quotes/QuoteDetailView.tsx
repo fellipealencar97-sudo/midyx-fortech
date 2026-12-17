@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
   ArrowLeft,
+  ArrowRight,
   FileDown,
   CheckCircle2,
   XCircle,
@@ -136,7 +137,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
         <div className="flex items-center justify-between">
           <Link
             href="/propostas"
-            className="inline-flex items-center gap-2 text-sm text-[#94A3B8] hover:text-white transition"
+            className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para Propostas</span>
@@ -144,14 +145,14 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
 
           <Link
             href={`/clientes/${quote.client_id}`}
-            className="text-xs font-medium text-[#A855F7] hover:text-white transition"
+            className="text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer transition"
           >
             Ver Prontuário do Cliente →
           </Link>
         </div>
 
         {/* Cabeçalho Principal + Ações (incluindo Editar e PDF) */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 md:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 md:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="pointer-events-none absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#7C3AED]/15 blur-3xl" />
 
           <div className="relative z-10 space-y-2">
@@ -168,9 +169,10 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
               </span>
             </div>
 
-            <h1 className="text-2xl font-bold text-white">
+            <Link href={`/clientes/${quote.client_id}`} className="inline-flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white hover:text-violet-700 dark:text-violet-300 hover:underline underline-offset-4">
               {quote.clients?.company_name || 'Cliente não identificado'}
-            </h1>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#94A3B8]">
               <span className="inline-flex items-center gap-1.5">
@@ -208,7 +210,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
             {quote.status !== 'aprovada' && (
               <Link
                 href={`/propostas/${quote.id}/editar`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED] hover:bg-[#1A1829] text-xs font-semibold text-white transition"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED] hover:bg-slate-100 dark:hover:bg-[#1A1829] text-xs font-semibold text-slate-900 dark:text-white transition"
               >
                 <Pencil className="w-3.5 h-3.5 text-[#A855F7]" />
                 <span>Editar Proposta</span>
@@ -218,7 +220,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B0A10] border border-[#7C3AED]/40 hover:border-[#A855F7] hover:bg-[#1A1829] text-xs font-semibold text-white transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#7C3AED]/40 hover:border-[#A855F7] hover:bg-slate-100 dark:hover:bg-[#1A1829] text-xs font-semibold text-slate-900 dark:text-white transition cursor-pointer"
             >
               <FileDown className="w-4 h-4 text-[#A855F7]" />
               <span>Gerar / Salvar PDF</span>
@@ -229,7 +231,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
                 type="button"
                 disabled={processing}
                 onClick={() => handleChangeStatus('enviada')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-slate-900 dark:text-white transition cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Marcar como Enviada</span>
@@ -242,7 +244,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
                   type="button"
                   disabled={processing}
                   onClick={() => handleChangeStatus('recusada')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0B0A10] border border-red-500/30 hover:bg-red-500/10 disabled:opacity-50 text-xs font-medium text-red-400 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-red-500/30 hover:bg-red-500/10 disabled:opacity-50 text-xs font-medium text-red-400 transition cursor-pointer"
                 >
                   <XCircle className="w-3.5 h-3.5" />
                   <span>Recusar</span>
@@ -252,7 +254,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
                   type="button"
                   disabled={processing}
                   onClick={handleConvertToSale}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-50 text-xs font-semibold text-white shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-50 text-xs font-semibold text-slate-900 dark:text-white shadow-lg shadow-emerald-600/20 transition cursor-pointer"
                 >
                   {processing ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -268,14 +270,14 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
 
         {/* Alertas de Feedback */}
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+          <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-300">
             {errorMsg}
           </div>
         )}
 
         {quote.status === 'aprovada' && (
           <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs text-emerald-300">
+            <div className="flex items-center gap-2.5 text-xs text-emerald-700 dark:text-emerald-300">
               <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>
                 Proposta aprovada e convertida em Pedido de Venda! O
@@ -285,7 +287,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
             </div>
             <Link
               href="/vendas"
-              className="text-xs font-semibold text-emerald-300 hover:text-white underline shrink-0"
+              className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:text-slate-900 dark:hover:text-white dark:text-white underline shrink-0"
             >
               Ir para Vendas →
             </Link>
@@ -294,7 +296,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
 
         {/* 4 Cards de Resumo Financeiro & Comercial */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
                 Valor Total
@@ -309,14 +311,14 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
                 Desconto Aplicado
               </span>
               <FileText className="w-4 h-4 text-[#A855F7]" />
             </div>
-            <p className="text-2xl font-bold text-white mt-2.5">
+            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2.5">
               {formatCurrency(quote.discount_amount)}
             </p>
             <p className="text-xs text-[#94A3B8] mt-1">
@@ -324,26 +326,26 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
                 Condição de Pagamento
               </span>
               <CreditCard className="w-4 h-4 text-indigo-400" />
             </div>
-            <p className="text-base font-semibold text-white mt-3 line-clamp-2">
+            <p className="text-base font-semibold text-slate-900 dark:text-white mt-3 line-clamp-2">
               {quote.payment_terms || 'Não informado'}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
                 Prazo de Entrega
               </span>
               <Truck className="w-4 h-4 text-amber-400" />
             </div>
-            <p className="text-base font-semibold text-white mt-3 line-clamp-2">
+            <p className="text-base font-semibold text-slate-900 dark:text-white mt-3 line-clamp-2">
               {quote.delivery_time || 'A combinar'}
             </p>
           </div>
@@ -352,13 +354,13 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
         {/* Grid: Dados do Cliente + Observações Comerciais */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Card: Dados do Cliente */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-4">
             <div className="flex items-center gap-2.5 border-b border-[#1E1C2E] pb-3.5">
               <div className="w-8 h-8 rounded-lg bg-[#7C3AED]/15 border border-[#7C3AED]/30 flex items-center justify-center text-[#A855F7]">
                 <Building2 className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-white">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   Dados do Cliente
                 </h2>
                 <p className="text-xs text-[#94A3B8]">
@@ -370,7 +372,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
             <div className="space-y-2.5 text-sm">
               <div>
                 <p className="text-xs text-[#94A3B8]">Razão Social</p>
-                <p className="font-semibold text-white">
+                <p className="font-semibold text-slate-900 dark:text-white">
                   {quote.clients?.company_name || '—'}
                 </p>
                 {quote.clients?.trade_name && (
@@ -420,14 +422,14 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
           </div>
 
           {/* Card: Observações & Escopo Comercial */}
-          <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between space-y-4">
             <div className="space-y-4">
               <div className="flex items-center gap-2.5 border-b border-[#1E1C2E] pb-3.5">
                 <div className="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
                   <StickyNote className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                     Observações & Condições Técnicas
                   </h2>
                   <p className="text-xs text-[#94A3B8]">
@@ -437,11 +439,11 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
               </div>
 
               {quote.notes ? (
-                <p className="text-sm text-slate-300 whitespace-pre-line leading-relaxed bg-[#0B0A10] border border-[#1E1C2E] rounded-xl p-4">
+                <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] rounded-xl p-4">
                   {quote.notes}
                 </p>
               ) : (
-                <div className="p-6 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-center text-xs text-[#94A3B8]">
+                <div className="p-6 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-center text-xs text-[#94A3B8]">
                   Nenhuma observação adicional registrada nesta proposta.
                 </div>
               )}
@@ -452,7 +454,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#A855F7] hover:text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-semibold text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer transition"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 <span>Abrir / Salvar PDF</span>
@@ -462,14 +464,14 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
         </div>
 
         {/* Tabela de Itens Técnicos da Proposta */}
-        <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] overflow-hidden print:overflow-visible">
           <div className="p-6 border-b border-[#1E1C2E] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
                 <Package className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   Itens da Proposta Comercial
                 </h2>
                 <p className="text-xs text-[#94A3B8]">
@@ -478,15 +480,15 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
               </div>
             </div>
 
-            <span className="text-xs text-[#94A3B8] bg-[#0B0A10] border border-[#1E1C2E] px-3 py-1.5 rounded-lg">
+            <span className="text-xs text-[#94A3B8] bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3 py-1.5 rounded-lg">
               {items.length} {items.length === 1 ? 'item' : 'itens'}
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto print:overflow-visible">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#1E1C2E] bg-[#0B0A10]/60 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                <tr className="border-b border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10]/60 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                   <th className="py-3.5 px-6">#</th>
                   <th className="py-3.5 px-4">Descrição Técnica / Serviço</th>
                   <th className="py-3.5 px-4 text-center">Unid.</th>
@@ -509,12 +511,12 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
                   items.map((item, idx) => (
                     <tr
                       key={item.id}
-                      className="hover:bg-[#1A1829]/60 transition"
+                      className="hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#1A1829]/60 transition"
                     >
                       <td className="py-3.5 px-6 font-mono text-xs text-[#94A3B8]">
                         {String(idx + 1).padStart(2, '0')}
                       </td>
-                      <td className="py-3.5 px-4 font-medium text-white">
+                      <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">
                         {item.description}
                       </td>
                       <td className="py-3.5 px-4 text-center text-xs text-[#94A3B8]">
@@ -523,10 +525,10 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
                       <td className="py-3.5 px-4 text-right text-slate-200">
                         {item.quantity}
                       </td>
-                      <td className="py-3.5 px-4 text-right text-slate-300 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {formatCurrency(item.unit_price)}
                       </td>
-                      <td className="py-3.5 px-6 text-right font-semibold text-white whitespace-nowrap">
+                      <td className="py-3.5 px-6 text-right font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                         {formatCurrency(item.total_price)}
                       </td>
                     </tr>
@@ -534,7 +536,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
                 )}
               </tbody>
               <tfoot>
-                <tr className="border-t border-[#1E1C2E] bg-[#0B0A10]/70">
+                <tr className="border-t border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10]/70">
                   <td
                     colSpan={5}
                     className="py-4 px-6 text-right text-xs font-semibold uppercase tracking-wider text-[#94A3B8]"
@@ -569,7 +571,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
                 <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
                   FILTRAMAX
                 </h2>
-                <p className="text-[11px] font-medium uppercase tracking-widest text-slate-500">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-slate-600 dark:text-slate-600 dark:text-slate-400">
                   Filtros Industriais & Cabines de Pintura
                 </p>
               </div>
@@ -602,7 +604,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
         {/* Dados do Cliente */}
         <div className="my-8 p-5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 gap-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-600 dark:text-slate-400 mb-1">
               Cliente / Destinatário
             </p>
             <p className="text-sm font-bold text-slate-900">
@@ -622,7 +624,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
           </div>
 
           <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-600 dark:text-slate-400 mb-1">
               Contato & Consultor Responsável
             </p>
             {quote.clients?.phone && (
@@ -654,7 +656,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
           <tbody className="divide-y divide-slate-200 text-xs">
             {items.map((item, idx) => (
               <tr key={item.id}>
-                <td className="py-3.5 pr-4 font-semibold text-slate-500">
+                <td className="py-3.5 pr-4 font-semibold text-slate-600 dark:text-slate-600 dark:text-slate-400">
                   {String(idx + 1).padStart(2, '0')}
                 </td>
                 <td className="py-3.5 px-3 font-medium text-slate-900">
@@ -729,7 +731,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
         </div>
 
         {/* Assinatura / Rodapé */}
-        <div className="mt-14 pt-6 border-t border-slate-200 flex items-center justify-between gap-4 text-[11px] text-slate-500">
+        <div className="mt-14 pt-6 border-t border-slate-200 flex items-center justify-between gap-4 text-[11px] text-slate-600 dark:text-slate-600 dark:text-slate-400">
           <p>
             FILTRAMAX • Documento gerado eletronicamente via MIDYX CRM
           </p>

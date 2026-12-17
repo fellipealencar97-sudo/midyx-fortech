@@ -662,7 +662,7 @@ export function NewQuoteForm({
               ? `/propostas/${initialQuote.id}`
               : '/propostas'
           }
-          className="inline-flex items-center gap-2 text-sm text-[#94A3B8] hover:text-white transition"
+          className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>
@@ -672,7 +672,7 @@ export function NewQuoteForm({
           </span>
         </Link>
 
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">
           {isEditing && initialQuote
             ? `Editar Proposta #ORC-${String(initialQuote.quote_number).padStart(4, '0')}`
             : 'Nova Proposta Comercial'}
@@ -680,16 +680,16 @@ export function NewQuoteForm({
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-300">
           {errorMsg}
         </div>
       )}
 
       {/* Bloco 1: Cliente e Condições */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
         <div className="flex items-center gap-2">
           <Building2 className="w-4 h-4 text-[#A855F7]" />
-          <h2 className="text-base font-semibold text-white">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
             1. Cliente e Condições Comerciais
           </h2>
         </div>
@@ -736,11 +736,7 @@ export function NewQuoteForm({
                   }
                 }}
                 placeholder="Digite o nome da empresa, CNPJ ou cidade para buscar..."
-                className={`w-full h-10 pl-10 pr-10 rounded-xl bg-[#0B0A10] border text-sm text-white placeholder:text-slate-600 focus:outline-none transition ${
-                  selectedClientObj
-                    ? 'border-emerald-500/40 focus:border-[#7C3AED]'
-                    : 'border-[#1E1C2E] focus:border-[#7C3AED]'
-                }`}
+                className={`w-full h-10 pl-10 pr-10 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border text-sm text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none transition ${ selectedClientObj ? 'border-emerald-500/40 focus:border-[#7C3AED]' : 'border-[#1E1C2E] focus:border-[#7C3AED]' }`}
               />
 
               {clientSearch && (
@@ -748,7 +744,7 @@ export function NewQuoteForm({
                   type="button"
                   onClick={handleClearClient}
                   title="Limpar busca"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -757,7 +753,7 @@ export function NewQuoteForm({
 
             {/* Lista Suspensa de Sugestões de Clientes */}
             {isClientDropdownOpen && clientSearch.trim().length > 0 && (
-              <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-64 overflow-y-auto divide-y divide-[#1E1C2E]">
+              <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-64 overflow-y-auto divide-y divide-[#1E1C2E]">
                 {filteredClients.length === 0 ? (
                   <div className="px-4 py-3.5 text-xs text-[#94A3B8] flex items-center justify-between">
                     <span>
@@ -778,11 +774,7 @@ export function NewQuoteForm({
                         key={c.id}
                         type="button"
                         onClick={() => handleSelectClient(c)}
-                        className={`w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 transition cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#7C3AED]/15 text-white'
-                            : 'hover:bg-[#1A1829] text-slate-200'
-                        }`}
+                        className={`w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 transition cursor-pointer ${ isSelected ? 'bg-[#7C3AED]/15 text-slate-900 dark:text-white' : 'hover:bg-slate-100 dark:hover:bg-[#1A1829] text-slate-200' }`}
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium truncate">
@@ -817,7 +809,7 @@ export function NewQuoteForm({
               <div className="flex items-start gap-2.5">
                 <CalendarClock className="w-4 h-4 text-[#A855F7] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold text-white">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">
                     Cliente em Prospecção — Definir Cadência de Contato *
                   </p>
                   <p className="text-[11px] text-[#94A3B8] mt-0.5">
@@ -835,22 +827,16 @@ export function NewQuoteForm({
                       key={option.key}
                       type="button"
                       onClick={() => setSelectedCadence(option.key)}
-                      className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                        isChosen
-                          ? 'bg-[#7C3AED] border-[#A855F7] text-white shadow-md shadow-[#7C3AED]/25'
-                          : 'bg-[#0B0A10] border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-200'
-                      }`}
+                      className={`p-3 rounded-xl border text-left transition cursor-pointer ${ isChosen ? 'bg-[#7C3AED] border-[#A855F7] text-slate-900 dark:text-white shadow-md shadow-[#7C3AED]/25' : 'bg-slate-50 dark:bg-[#0B0A10] border-[#1E1C2E] hover:border-[#7C3AED]/50 text-slate-200' }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold">
                           {option.label}
                         </span>
-                        {isChosen && <Check className="w-3.5 h-3.5 text-white" />}
+                        {isChosen && <Check className="w-3.5 h-3.5 text-slate-900 dark:text-white" />}
                       </div>
                       <p
-                        className={`text-[11px] mt-0.5 ${
-                          isChosen ? 'text-purple-100' : 'text-[#94A3B8]'
-                        }`}
+                        className={`text-[11px] mt-0.5 ${ isChosen ? 'text-purple-100' : 'text-[#94A3B8]' }`}
                       >
                         {option.hint}
                       </p>
@@ -869,7 +855,7 @@ export function NewQuoteForm({
             <select
               value={paymentTermsOption}
               onChange={(e) => setPaymentTermsOption(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+              className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED]"
             >
               {PAYMENT_TERMS_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>
@@ -884,7 +870,7 @@ export function NewQuoteForm({
                 value={customPaymentTerms}
                 onChange={(e) => setCustomPaymentTerms(e.target.value)}
                 placeholder="Digite a condição de pagamento personalizada..."
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#7C3AED]/60 text-sm text-white"
+                className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#7C3AED]/60 text-sm text-slate-900 dark:text-white"
               />
             )}
           </div>
@@ -898,7 +884,7 @@ export function NewQuoteForm({
               <select
                 value={deliveryTimeOption}
                 onChange={(e) => setDeliveryTimeOption(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#7C3AED]"
               >
                 {DELIVERY_TIME_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -913,7 +899,7 @@ export function NewQuoteForm({
                   value={customDeliveryTime}
                   onChange={(e) => setCustomDeliveryTime(e.target.value)}
                   placeholder="Ex: 25 dias corridos"
-                  className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#7C3AED]/60 text-sm text-white"
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#7C3AED]/60 text-sm text-slate-900 dark:text-white"
                 />
               )}
             </div>
@@ -926,7 +912,7 @@ export function NewQuoteForm({
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -934,11 +920,11 @@ export function NewQuoteForm({
       </div>
 
       {/* Bloco 2: Itens da Proposta */}
-      <div className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
+      <div className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2">
             <Package className="w-4 h-4 text-[#A855F7]" />
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               2. Produtos e Serviços da Proposta
             </h2>
           </div>
@@ -946,7 +932,7 @@ export function NewQuoteForm({
           <button
             type="button"
             onClick={handleAddCustomItem}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-[#A855F7] hover:text-white transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Adicionar Item Avulso</span>
@@ -971,7 +957,7 @@ export function NewQuoteForm({
                 setIsProductDropdownOpen(val.trim().length > 0)
               }}
               placeholder="Digite o SKU, nome do produto ou serviço do catálogo para adicionar..."
-              className="w-full h-10 pl-10 pr-10 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED] transition"
+              className="w-full h-10 pl-10 pr-10 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED] transition"
             />
 
             {productSearch && (
@@ -982,7 +968,7 @@ export function NewQuoteForm({
                   setIsProductDropdownOpen(false)
                 }}
                 title="Limpar busca"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -991,7 +977,7 @@ export function NewQuoteForm({
 
           {/* Lista Suspensa de Sugestões de Produtos/Serviços */}
           {isProductDropdownOpen && productSearch.trim().length > 0 && (
-            <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-64 overflow-y-auto divide-y divide-[#1E1C2E]">
+            <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] shadow-2xl max-h-64 overflow-y-auto divide-y divide-[#1E1C2E]">
               {filteredProducts.length === 0 ? (
                 <div className="px-4 py-3.5 text-xs text-[#94A3B8] flex items-center justify-between">
                   <span>
@@ -1014,7 +1000,7 @@ export function NewQuoteForm({
                     key={p.id}
                     type="button"
                     onClick={() => handleSelectProductFromCatalog(p)}
-                    className="w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#1A1829] text-slate-200 transition cursor-pointer"
+                    className="w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-[#1A1829] text-slate-200 transition cursor-pointer"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">
@@ -1049,7 +1035,7 @@ export function NewQuoteForm({
         {items.length === 0 ? (
           <div className="py-10 text-center rounded-xl border border-dashed border-[#1E1C2E] text-xs text-[#94A3B8]">
             Digite no campo acima para buscar um produto ou serviço do catálogo, ou clique em{' '}
-            <strong className="text-white">Adicionar Item Avulso</strong>.
+            <strong className="text-slate-900 dark:text-white">Adicionar Item Avulso</strong>.
           </div>
         ) : (
           <div className="space-y-3">
@@ -1060,7 +1046,7 @@ export function NewQuoteForm({
               return (
                 <div
                   key={item.tempId}
-                  className="p-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
                 >
                   <div className="md:col-span-5">
                     <label className="block text-[11px] text-[#94A3B8] mb-1">
@@ -1073,7 +1059,7 @@ export function NewQuoteForm({
                         updateItem(item.tempId, { description: e.target.value })
                       }
                       placeholder="Descrição do produto ou serviço..."
-                      className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                      className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                     />
                   </div>
 
@@ -1086,7 +1072,7 @@ export function NewQuoteForm({
                       onChange={(e) =>
                         updateItem(item.tempId, { unit: e.target.value })
                       }
-                      className="w-full h-9 px-1.5 text-center rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                      className="w-full h-9 px-1.5 text-center rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                     >
                       {PRODUCT_UNITS.map((u) => (
                         <option key={u} value={u}>
@@ -1112,7 +1098,7 @@ export function NewQuoteForm({
                         )
                         updateItem(item.tempId, { quantity: parsed })
                       }}
-                      className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                      className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                     />
                   </div>
 
@@ -1129,19 +1115,19 @@ export function NewQuoteForm({
                           unit_price_input: formatCurrencyInput(e.target.value),
                         })
                       }
-                      className="w-full h-9 px-3 rounded-lg bg-[#13121D] border border-[#1E1C2E] text-xs text-white"
+                      className="w-full h-9 px-3 rounded-lg bg-white dark:bg-[#13121D] border border-[#1E1C2E] text-xs text-slate-900 dark:text-white"
                     />
                   </div>
 
                   <div className="md:col-span-2 flex items-center justify-between md:justify-end gap-3 h-9">
-                    <span className="text-xs font-bold text-white">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white">
                       {formatCurrency(lineTotal)}
                     </span>
                     <button
                       type="button"
                       onClick={() => removeItem(item.tempId)}
                       title="Remover item"
-                      className="text-slate-500 hover:text-red-400 transition cursor-pointer"
+                      className="text-slate-600 dark:text-slate-600 dark:text-slate-400 hover:text-red-400 transition cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1155,10 +1141,10 @@ export function NewQuoteForm({
 
       {/* Bloco 3: Observações e Totais */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <div className="md:col-span-7 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+        <div className="md:col-span-7 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
           <div className="flex items-center gap-2 mb-3">
             <FileText className="w-4 h-4 text-[#A855F7]" />
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               3. Observações Técnicas / Garantia
             </h2>
           </div>
@@ -1167,15 +1153,15 @@ export function NewQuoteForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Ex: Frete FOB Curitiba. Certificados de eficiência NBR 16101 / EN 1822 acompanham o fornecimento..."
-            className="w-full p-3 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+            className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
           />
         </div>
 
-        <div className="md:col-span-5 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between space-y-4">
+        <div className="md:col-span-5 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-[#94A3B8]">Subtotal dos Itens</span>
-              <span className="font-medium text-white">
+              <span className="font-medium text-slate-900 dark:text-white">
                 {formatCurrency(subtotal)}
               </span>
             </div>
@@ -1190,12 +1176,12 @@ export function NewQuoteForm({
                 onChange={(e) =>
                   setDiscountInput(formatCurrencyInput(e.target.value))
                 }
-                className="w-32 h-9 px-3 text-right rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
+                className="w-32 h-9 px-3 text-right rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
             <div className="pt-3 border-t border-[#1E1C2E] flex items-center justify-between">
-              <span className="text-sm font-semibold text-white">
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">
                 Valor Total Líquido
               </span>
               <span className="text-xl font-bold text-emerald-400">
@@ -1208,7 +1194,7 @@ export function NewQuoteForm({
             <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <Link
                 href={`/propostas/${initialQuote?.id}`}
-                className="h-10 px-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-[#94A3B8] hover:text-white inline-flex items-center justify-center transition"
+                className="h-10 px-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-white dark:text-white inline-flex items-center justify-center transition"
               >
                 Cancelar
               </Link>
@@ -1217,7 +1203,7 @@ export function NewQuoteForm({
                 type="button"
                 disabled={saving}
                 onClick={() => handleSubmit()}
-                className="flex-1 h-10 px-4 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 shadow-lg shadow-[#7C3AED]/25 cursor-pointer"
+                className="flex-1 h-10 px-4 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-semibold text-slate-900 dark:text-white inline-flex items-center justify-center gap-1.5 shadow-lg shadow-[#7C3AED]/25 cursor-pointer"
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -1233,7 +1219,7 @@ export function NewQuoteForm({
                 type="button"
                 disabled={saving}
                 onClick={() => handleSubmit('rascunho')}
-                className="flex-1 h-10 px-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 h-10 px-4 rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] hover:border-[#7C3AED]/50 text-xs font-medium text-slate-900 dark:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5 text-[#A855F7]" />
                 <span>Salvar Rascunho</span>
@@ -1243,7 +1229,7 @@ export function NewQuoteForm({
                 type="button"
                 disabled={saving}
                 onClick={() => handleSubmit('enviada')}
-                className="flex-1 h-10 px-4 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-medium text-white inline-flex items-center justify-center gap-1.5 shadow-lg shadow-[#7C3AED]/25 cursor-pointer"
+                className="flex-1 h-10 px-4 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-xs font-medium text-slate-900 dark:text-white inline-flex items-center justify-center gap-1.5 shadow-lg shadow-[#7C3AED]/25 cursor-pointer"
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

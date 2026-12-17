@@ -36,9 +36,11 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
   const isVendedor = profile.role === 'vendedor'
   const canViewTeam = profile.role === 'admin' || profile.role === 'gerente'
   const params = await searchParams
-  const selectedSellerId = params.vendedor && params.vendedor !== 'todos' ? params.vendedor : null
-  const { data: sellersData } = canViewTeam ? await supabase.from('profiles').select('id, full_name, role, commission_rate, default_monthly_goal').eq('active', true).eq('role', 'vendedor').order('full_name') : { data: [] }
-  const sellers = sellersData ?? []
+  const selectedSellerParam = params.vendedor && params.vendedor !== 'todos' ? params.vendedor : null
+  const { data: profileData } = canViewTeam ? await supabase.from('profiles').select('id, full_name, role, commission_rate, default_monthly_goal').eq('active', true).order('full_name') : { data: [] }
+  const allowedProfiles = (profileData ?? []).filter((item) => profile.role === 'admin' || item.role === 'gerente' || item.role === 'vendedor')
+  const sellers = allowedProfiles
+  const selectedSellerId = selectedSellerParam && sellers.some((item) => item.id === selectedSellerParam) ? selectedSellerParam : null
 
   const now = new Date()
   const currentYear = now.getFullYear()
@@ -68,22 +70,30 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
   const tomorrowStartISO = tomorrowStart.toISOString()
   let tasksQuery = supabase
     .from('tasks')
-    .select('id, title, due_date, task_type, priority, status, completed_at, client_id, assigned_to, profiles:assigned_to(full_name), clients(company_name)')
-    .or(`and(status.eq.pendente,due_date.gte.${todayStartISO},due_date.lt.${tomorrowStartISO}),and(status.eq.concluida,completed_at.gte.${todayStartISO},completed_at.lt.${tomorrowStartISO}),and(status.eq.pendente,due_date.lt.${todayStartISO})`)
+    .select('id, title, due_date, task_type, priority, status, completed_at, client_id, assigned_to, profiles:assigned_to(full_name, role), clients(company_name)')
+    .or(`and(status.eq.pendente,due_date.gte.${todayStartISO},due_date.lt.${tomorrowStartISO}),and(status.eq.concluida,completed_at.gte.${todayStartISO},completed_at.lt.${tomorrowStartISO}),and(status.eq.pendente,due_date.lt.${todayStartISO}),and(status.eq.pendente,due_date.gte.${tomorrowStartISO})`)
     .order('due_date', { ascending: true })
     .limit(100)
 
   let pendingTaskClientIdsQuery = supabase.from('tasks').select('client_id').eq('status', 'pendente').not('client_id', 'is', null)
   if (canViewTeam && selectedSellerId) pendingTaskClientIdsQuery = pendingTaskClientIdsQuery.eq('assigned_to', selectedSellerId)
+  else if (profile.role === 'gerente' || profile.role === 'admin') pendingTaskClientIdsQuery = pendingTaskClientIdsQuery.in('assigned_to', allowedProfiles.map((item) => item.id))
   if (isVendedor) pendingTaskClientIdsQuery = pendingTaskClientIdsQuery.eq('assigned_to', profile.id)
 
   let clientsWithoutTasksQuery = supabase
     .from('clients')
-    .select('id, company_name, kanban_stage, owner_id, profiles:owner_id(full_name)')
+    .select('id, company_name, kanban_stage, owner_id, profiles:owner_id(full_name, role)')
     .eq('status', 'ativo')
     .order('company_name')
   if (isVendedor) clientsWithoutTasksQuery = clientsWithoutTasksQuery.eq('owner_id', profile.id)
   if (canViewTeam && selectedSellerId) clientsWithoutTasksQuery = clientsWithoutTasksQuery.eq('owner_id', selectedSellerId)
+  else if (profile.role === 'gerente') {
+    const allowedOwnerIds = allowedProfiles.map((item) => item.id)
+    clientsWithoutTasksQuery = allowedOwnerIds.length > 0
+      ? clientsWithoutTasksQuery.or(`owner_id.in.(${allowedOwnerIds.join(',')}),owner_id.is.null`)
+      : clientsWithoutTasksQuery.is('owner_id', null)
+  }
+  else if (profile.role === 'admin') clientsWithoutTasksQuery = clientsWithoutTasksQuery.or(`owner_id.in.(${allowedProfiles.map((item) => item.id).join(',')}),owner_id.is.null`)
 
   let goalsQuery = supabase
     .from('sales_goals')
@@ -98,6 +108,11 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
     tasksQuery = tasksQuery.eq('assigned_to', selectedSellerId)
     goalsQuery = goalsQuery.eq('user_id', selectedSellerId)
   }
+  if (!selectedSellerId && profile.role === 'gerente') {
+    tasksQuery = tasksQuery.in('assigned_to', allowedProfiles.map((item) => item.id))
+    clientsQuery = clientsQuery.in('owner_id', allowedProfiles.map((item) => item.id))
+    goalsQuery = goalsQuery.in('user_id', allowedProfiles.map((item) => item.id))
+  }
 
   if (isVendedor) {
     salesQuery = salesQuery.eq('owner_id', profile.id)
@@ -108,14 +123,35 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
   }
 
   const [
-    { data: salesData },
-    { data: openQuotesData },
-    { data: activeClientsData },
-    { data: pendingTasksData },
-    { data: goalsData },
-    { data: pendingTaskClientIdsData },
-    { data: clientsWithoutTasksData },
+    salesResult,
+    openQuotesResult,
+    activeClientsResult,
+    pendingTasksResult,
+    goalsResult,
+    pendingTaskClientIdsResult,
+    clientsWithoutTasksResult,
   ] = await Promise.all([salesQuery, quotesQuery, clientsQuery, tasksQuery, goalsQuery, pendingTaskClientIdsQuery, clientsWithoutTasksQuery])
+
+  const { data: salesData } = salesResult
+  const { data: openQuotesData } = openQuotesResult
+  const { data: activeClientsData } = activeClientsResult
+  const { data: pendingTasksData } = pendingTasksResult
+  const { data: goalsData } = goalsResult
+  const { data: pendingTaskClientIdsData } = pendingTaskClientIdsResult
+  const { data: clientsWithoutTasksData } = clientsWithoutTasksResult
+
+  const queryErrors = [
+    salesResult.error,
+    openQuotesResult.error,
+    activeClientsResult.error,
+    pendingTasksResult.error,
+    goalsResult.error,
+    pendingTaskClientIdsResult.error,
+    clientsWithoutTasksResult.error,
+  ].filter(Boolean)
+  if (queryErrors.length > 0) {
+    console.error('[Dashboard query error]', ...queryErrors)
+  }
 
   const sales = salesData ?? []
   const openQuotes = openQuotesData ?? []
@@ -206,11 +242,11 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
   return (
     <div className="space-y-6">
       {/* Banner Executivo + Ações Rápidas */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#7C3AED]/15 blur-3xl" />
 
         <div className="relative z-10 border-l-4 border-[#7C3AED] pl-4">
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
             Olá, {profile.full_name.split(' ')[0]}!
           </h1>
           <p className="text-sm text-[#94A3B8] mt-1">
@@ -224,7 +260,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
           {canViewTeam && <SellerFilterSelect sellers={sellers.map(({ id, full_name }) => ({ id, full_name }))} selectedSeller={selectedSellerId ?? 'todos'} />}
           <Link
             href="/clientes?novo=1"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A1829] hover:bg-[#232036] border border-[#1E1C2E] text-sm font-medium text-white transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A1829] hover:bg-[#232036] border border-[#1E1C2E] text-sm font-medium text-slate-900 dark:text-white transition"
           >
             <Plus className="w-4 h-4 text-[#A855F7]" />
             <span>Novo Cliente</span>
@@ -232,7 +268,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
 
           <Link
             href="/propostas/nova"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-white shadow-lg shadow-[#7C3AED]/25 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:from-[#6D28D9] hover:to-[#4F46E5] text-sm font-medium text-slate-900 dark:text-white shadow-lg shadow-[#7C3AED]/25 transition"
           >
             <Plus className="w-4 h-4" />
             <span>Nova Proposta</span>
@@ -243,8 +279,8 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
       <DailyTasksChecklist initialTasks={dailyTasks} currentUserId={profile.id} clientsWithoutTasks={clientsWithoutTasks} canViewTeam={canViewTeam} />
 
       {canViewTeam && (
-        <section className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
-          <div className="mb-5"><h2 className="text-base font-semibold text-white">Desempenho e Metas da Equipe</h2><p className="mt-1 text-xs text-[#94A3B8]">Resultados do mês atual por vendedor</p></div>
+        <section className="rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="mb-5"><h2 className="text-base font-semibold text-slate-900 dark:text-white">Desempenho e Metas da Equipe</h2><p className="mt-1 text-xs text-[#94A3B8]">Resultados do mês atual por vendedor</p></div>
           <div className="space-y-4">
             {sellers.filter((seller) => !selectedSellerId || seller.id === selectedSellerId).map((seller) => {
               const sellerRevenue = currentMonthSales.filter((sale) => sale.owner_id === seller.id).reduce((sum, sale) => sum + Number(sale.total_amount ?? 0), 0)
@@ -252,7 +288,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
               const percent = goal ? Math.min(Math.round(sellerRevenue / goal * 100), 100) : 0
               const sellerQuotes = openQuotes.filter((quote) => quote.owner_id === seller.id)
               const commission = currentMonthSales.filter((sale) => sale.owner_id === seller.id).reduce((sum, sale) => sum + Number(sale.commission_amount ?? (Number(sale.total_amount ?? 0) * Number(seller.commission_rate ?? 5) / 100)), 0)
-              return <article key={seller.id} className="rounded-xl border border-[#1E1C2E] bg-[#0B0A10] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-medium text-white">{seller.full_name}</h3><p className="text-xs text-[#94A3B8]">Vendedor</p></div><div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-4"><span className="text-[#94A3B8]">Meta <b className="text-white">{formatCurrency(goal)}</b></span><span className="text-[#94A3B8]">Realizado <b className="text-white">{formatCurrency(sellerRevenue)}</b></span><span className="text-[#94A3B8]">Propostas <b className="text-white">{sellerQuotes.length}</b></span><span className="text-[#94A3B8]">Comissão estimada <b className="text-emerald-300">{formatCurrency(commission)}</b></span></div></div><div className="mt-3 flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#242137]"><div className="h-full rounded-full bg-[#7C3AED]" style={{ width: `${percent}%` }} /></div><span className="w-12 text-right text-xs text-white">{percent}%</span></div></article>
+              return <article key={seller.id} className="rounded-xl border border-[#1E1C2E] bg-slate-50 dark:bg-[#0B0A10] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-medium text-slate-900 dark:text-white">{seller.full_name}</h3><p className="text-xs text-[#94A3B8]">Vendedor</p></div><div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-4"><span className="text-[#94A3B8]">Meta <b className="text-slate-900 dark:text-white">{formatCurrency(goal)}</b></span><span className="text-[#94A3B8]">Realizado <b className="text-slate-900 dark:text-white">{formatCurrency(sellerRevenue)}</b></span><span className="text-[#94A3B8]">Propostas <b className="text-slate-900 dark:text-white">{sellerQuotes.length}</b></span><span className="text-[#94A3B8]">Comissão estimada <b className="text-emerald-700 dark:text-emerald-300">{formatCurrency(commission)}</b></span></div></div><div className="mt-3 flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#242137]"><div className="h-full rounded-full bg-[#7C3AED]" style={{ width: `${percent}%` }} /></div><span className="w-12 text-right text-xs text-slate-900 dark:text-white">{percent}%</span></div></article>
             })}
           </div>
         </section>
@@ -262,7 +298,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
         <Link
           href="/vendas"
-          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+          className="block rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#161522] transition"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
@@ -272,7 +308,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white mt-3">{formatCurrency(monthlyRevenue)}</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-3">{formatCurrency(monthlyRevenue)}</p>
           <p className="text-xs text-[#94A3B8] mt-1.5">
             {currentMonthSales.length}{' '}
             {currentMonthSales.length === 1 ? 'pedido fechado' : 'pedidos fechados'} no mês
@@ -281,7 +317,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
 
         <Link
           href="/propostas"
-          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+          className="block rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#161522] transition"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
@@ -291,7 +327,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
               <FileText className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white mt-3">{formatCurrency(openQuotesTotal)}</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-3">{formatCurrency(openQuotesTotal)}</p>
           <p className="text-xs text-[#94A3B8] mt-1.5">
             {openQuotes.length}{' '}
             {openQuotes.length === 1 ? 'proposta aguardando retorno' : 'propostas em negociação'}
@@ -300,7 +336,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
 
         <Link
           href="/clientes"
-          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+          className="block rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#161522] transition"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
@@ -310,7 +346,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white mt-3">{totalClientsCount}</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-3">{totalClientsCount}</p>
           <p className="text-xs text-[#94A3B8] mt-1.5">
             Empresas distribuídas nas cadências
           </p>
@@ -318,7 +354,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
 
         <Link
           href="/tarefas"
-          className="block rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-[#161522] transition"
+          className="block rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-5 hover:border-[#7C3AED]/50 hover:bg-slate-50 dark:hover:bg-[#1A1829] dark:hover:bg-[#161522] transition"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
@@ -328,7 +364,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white mt-3">{pendingTasks.length}</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-3">{pendingTasks.length}</p>
           <p className="text-xs text-[#94A3B8] mt-1.5">
             Follow-ups e retornos programados
           </p>
@@ -337,10 +373,10 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
 
       {/* Linha 2: Gráfico de 6 Meses (8 cols) + Meta Mensal e Comissão (4 cols) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div className="xl:col-span-8 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+        <div className="xl:col-span-8 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 Desempenho Comercial — Últimos 6 Meses
               </h2>
               <p className="text-xs text-[#94A3B8] mt-0.5">
@@ -349,7 +385,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
             </div>
             <Link
               href="/relatorios"
-              className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 transition"
+              className="text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer inline-flex items-center gap-1 transition"
             >
               <span>Ver relatórios</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -360,10 +396,10 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
         </div>
 
         {/* Card de Meta Mensal & Comissão */}
-        <div className="xl:col-span-4 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between">
+        <div className="xl:col-span-4 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-white">Meta do Mês</h2>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">Meta do Mês</h2>
               <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/30 flex items-center justify-center text-[#A855F7]">
                 <Target className="w-4 h-4" />
               </div>
@@ -374,13 +410,13 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
 
             <div className="mt-6">
               <div className="flex items-end justify-between mb-2">
-                <span className="text-3xl font-bold text-white">{goalProgressPercent}%</span>
+                <span className="text-3xl font-bold text-slate-900 dark:text-white">{goalProgressPercent}%</span>
                 <span className="text-xs text-[#94A3B8]">
                   Alvo: <strong className="text-slate-200">{formatCurrency(monthlyGoalTarget)}</strong>
                 </span>
               </div>
 
-              <div className="w-full h-3 rounded-full bg-[#0B0A10] border border-[#1E1C2E] overflow-hidden">
+              <div className="w-full h-3 rounded-full bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#6366F1] to-[#7C3AED] transition-all duration-500"
                   style={{ width: `${goalProgressPercent}%` }}
@@ -417,10 +453,10 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
       {/* Linha 3: Funil de Cadência (6 cols) + Próximas Atividades (6 cols) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Funil de Cadência */}
-        <div className="xl:col-span-6 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+        <div className="xl:col-span-6 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 Funil de Cadência Comercial
               </h2>
               <p className="text-xs text-[#94A3B8] mt-0.5">
@@ -429,7 +465,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
             </div>
             <Link
               href="/clientes"
-              className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 transition"
+              className="text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer inline-flex items-center gap-1 transition"
             >
               <span>Abrir Kanban</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -445,10 +481,10 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
                     <span className="font-medium text-slate-200">{stage.label}</span>
                   </div>
                   <span className="text-[#94A3B8]">
-                    <strong className="text-white">{stage.count}</strong> ({stage.percent}%)
+                    <strong className="text-slate-900 dark:text-white">{stage.count}</strong> ({stage.percent}%)
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#0B0A10] overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-slate-50 dark:bg-[#0B0A10] overflow-hidden">
                   <div
                     className={`h-full rounded-full ${stage.color}`}
                     style={{ width: `${Math.max(stage.percent, stage.count > 0 ? 4 : 0)}%` }}
@@ -460,18 +496,18 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
         </div>
 
         {/* Próximas Atividades / Tarefas */}
-        <div className="xl:col-span-6 rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between">
+        <div className="xl:col-span-6 rounded-2xl bg-white dark:bg-[#13121D] border border-[#1E1C2E] p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-5">
               <div>
-                <h2 className="text-base font-semibold text-white">Próximas Atividades</h2>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">Próximas Atividades</h2>
                 <p className="text-xs text-[#94A3B8] mt-0.5">
                   Follow-ups prioritários e retornos agendados
                 </p>
               </div>
               <Link
                 href="/tarefas"
-                className="text-xs font-medium text-[#A855F7] hover:text-white inline-flex items-center gap-1 transition"
+                className="text-xs font-medium text-violet-700 hover:text-violet-950 hover:underline dark:text-[#A855F7] dark:hover:text-white dark:text-white cursor-pointer inline-flex items-center gap-1 transition"
               >
                 <span>Ver todas</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -479,9 +515,9 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
             </div>
 
             {pendingTasks.length === 0 ? (
-              <div className="rounded-xl bg-[#0B0A10]/70 border border-[#1E1C2E] p-8 text-center">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#0B0A10]/70 border border-[#1E1C2E] p-8 text-center">
                 <Clock className="w-8 h-8 text-[#94A3B8] mx-auto mb-2 opacity-60" />
-                <p className="text-sm font-medium text-slate-300">Nenhuma tarefa pendente</p>
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Nenhuma tarefa pendente</p>
                 <p className="text-xs text-[#94A3B8] mt-1">
                   Novos follow-ups aparecerão aqui conforme você avançar os clientes no Kanban.
                 </p>
@@ -499,10 +535,10 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
                     <Link
                       key={task.id}
                       href="/tarefas"
-                      className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#0B0A10]/80 border border-[#1E1C2E] hover:border-[#7C3AED]/40 transition"
+                      className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0A10]/80 border border-[#1E1C2E] hover:border-[#7C3AED]/40 transition"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-white truncate">{task.title}</p>
+                        <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{task.title}</p>
                         <p className="text-xs text-[#94A3B8] truncate mt-0.5">
                           {clientObj?.company_name || 'Atividade interna'}
                         </p>
@@ -515,7 +551,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
                             Atrasada
                           </span>
                         )}
-                        <span className="text-xs text-[#94A3B8] bg-[#13121D] border border-[#1E1C2E] px-2.5 py-1 rounded-lg">
+                        <span className="text-xs text-[#94A3B8] bg-white dark:bg-[#13121D] border border-[#1E1C2E] px-2.5 py-1 rounded-lg">
                           {formatShortDate(task.due_date)}
                         </span>
                       </div>
