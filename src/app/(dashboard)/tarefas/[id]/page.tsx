@@ -123,6 +123,9 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
     } = await serverSupabase.auth.getUser()
 
     if (!actionUser) return
+    const { data: actionProfile } = await serverSupabase.from('profiles').select('role').eq('id', actionUser.id).single()
+    const canManage = actionProfile?.role === 'admin' || actionProfile?.role === 'gerente'
+    if (!canManage && task.assigned_to !== actionUser.id) return
 
     const nextStatus = isDone ? 'pendente' : 'concluida'
     const completedAt =

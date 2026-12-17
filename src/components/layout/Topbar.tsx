@@ -15,9 +15,12 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency } from '@/lib/utils/format'
+import Link from 'next/link'
+import type { UserProfile } from '@/types/database'
 
 interface TopbarProps {
   unreadNotificationsCount?: number
+  profile: UserProfile
 }
 
 interface GlobalClientHit {
@@ -36,7 +39,7 @@ interface GlobalQuoteHit {
   client_name: string
 }
 
-export function Topbar({ unreadNotificationsCount = 0 }: TopbarProps) {
+export function Topbar({ unreadNotificationsCount = 0, profile }: TopbarProps) {
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -47,6 +50,7 @@ export function Topbar({ unreadNotificationsCount = 0 }: TopbarProps) {
 
   const [formattedDate, setFormattedDate] = useState<string>('')
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const initials = profile.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
   useEffect(() => {
     const nowFormatted = new Intl.DateTimeFormat('pt-BR', {
@@ -289,6 +293,10 @@ export function Topbar({ unreadNotificationsCount = 0 }: TopbarProps) {
 
       {/* Direita: Data + Alternador de Tema + Sino de Notificações */}
       <div className="flex items-center gap-3.5 shrink-0">
+        <Link href="/configuracoes?tab=perfil" title="Editar Perfil" className="flex items-center gap-2 rounded-xl border border-[#1E1C2E] bg-[#13121D] px-2 py-1.5 hover:border-[#7C3AED]/50">
+          <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#7C3AED] to-[#6366F1] overflow-hidden flex items-center justify-center text-xs font-bold text-white">{profile.avatar_url ? <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" /> : initials}</span>
+          <span className="hidden xl:block text-xs text-white">Editar Perfil</span>
+        </Link>
         <div className="hidden lg:flex items-center gap-2 text-xs text-[#94A3B8] bg-[#13121D] border border-[#1E1C2E] px-3.5 py-2 rounded-xl min-w-[230px] h-10">
           <Calendar className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
           <span>{formattedDate || 'Carregando data...'}</span>

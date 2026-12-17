@@ -19,6 +19,7 @@ import {
   type MonthlySalesPoint,
 } from '@/components/dashboard/SalesComparisonChart'
 import type { KanbanStage } from '@/types/database'
+import { SellerFilterSelect } from '@/components/dashboard/SellerFilterSelect'
 
 const KANBAN_STAGE_META: { key: KanbanStage; label: string; color: string }[] = [
   { key: 'prospeccao', label: 'Prospecção', color: 'bg-slate-400' },
@@ -28,10 +29,15 @@ const KANBAN_STAGE_META: { key: KanbanStage; label: string; color: string }[] = 
   { key: 'contato_semestral', label: 'Contato Semestral', color: 'bg-emerald-400' },
 ]
 
-export default async function DashboardHomePage() {
+export default async function DashboardHomePage({ searchParams }: { searchParams: Promise<{ vendedor?: string }> }) {
   const profile = await requireUserProfile()
   const supabase = await createClient()
   const isVendedor = profile.role === 'vendedor'
+  const canViewTeam = profile.role === 'admin' || profile.role === 'gerente'
+  const params = await searchParams
+  const selectedSellerId = params.vendedor && params.vendedor !== 'todos' ? params.vendedor : null
+  const { data: sellersData } = canViewTeam ? await supabase.from('profiles').select('id, full_name, role, commission_rate, default_monthly_goal').eq('active', true).eq('role', 'vendedor').order('full_name') : { data: [] }
+  const sellers = sellersData ?? []
 
   const now = new Date()
   const currentYear = now.getFullYear()
@@ -64,8 +70,17 @@ export default async function DashboardHomePage() {
 
   let goalsQuery = supabase
     .from('sales_goals')
-    .select('target_amount, user_id')
-    .eq('reference_month', `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`)
+    .select('target_amount, user_id, reference_month')
+    .gte('reference_month', `${new Date(currentYear, currentMonth - 5, 1).toISOString().slice(0, 10)}`)
+    .lte('reference_month', `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`)
+
+  if (canViewTeam && selectedSellerId) {
+    salesQuery = salesQuery.eq('owner_id', selectedSellerId)
+    quotesQuery = quotesQuery.eq('owner_id', selectedSellerId)
+    clientsQuery = clientsQuery.eq('owner_id', selectedSellerId)
+    tasksQuery = tasksQuery.eq('assigned_to', selectedSellerId)
+    goalsQuery = goalsQuery.eq('user_id', selectedSellerId)
+  }
 
   if (isVendedor) {
     salesQuery = salesQuery.eq('owner_id', profile.id)
@@ -110,12 +125,14 @@ export default async function DashboardHomePage() {
   )
 
   // Meta mensal consolidada (ou fallback para meta padrão do perfil)
-  const configuredGoal = (goalsData ?? []).reduce(
+  const currentReferenceMonth = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`
+  const currentGoals = (goalsData ?? []).filter((g) => g.reference_month === currentReferenceMonth)
+  const configuredGoal = currentGoals.reduce(
     (acc, g) => acc + Number(g.target_amount ?? 0),
     0
   )
   const monthlyGoalTarget =
-    configuredGoal > 0 ? configuredGoal : Number(profile.default_monthly_goal || 50000)
+    configuredGoal > 0 ? configuredGoal : canViewTeam ? sellers.filter((s) => !selectedSellerId || s.id === selectedSellerId).reduce((sum, s) => sum + Number(s.default_monthly_goal ?? 50000), 0) : Number(profile.default_monthly_goal || 50000)
   const goalProgressPercent =
     monthlyGoalTarget > 0 ? Math.min(Math.round((monthlyRevenue / monthlyGoalTarget) * 100), 100) : 0
 
@@ -140,7 +157,12 @@ export default async function DashboardHomePage() {
     chartSeries.push({
       monthLabel: capitalizedLabel,
       realizado: monthSum,
-      meta: monthlyGoalTarget,
+      meta: (() => {
+        const ref = `${y}-${String(m + 1).padStart(2, '0')}-01`
+        const monthGoals = (goalsData ?? []).filter((g) => g.reference_month === ref && (!selectedSellerId || g.user_id === selectedSellerId))
+        const recorded = monthGoals.reduce((sum, g) => sum + Number(g.target_amount ?? 0), 0)
+        return recorded || (canViewTeam ? sellers.filter((s) => !selectedSellerId || s.id === selectedSellerId).reduce((sum, s) => sum + Number(s.default_monthly_goal ?? 50000), 0) : Number(profile.default_monthly_goal || 50000))
+      })(),
     })
   }
 
@@ -170,6 +192,7 @@ export default async function DashboardHomePage() {
         </div>
 
         <div className="relative z-10 flex flex-wrap items-center gap-3">
+          {canViewTeam && <SellerFilterSelect sellers={sellers.map(({ id, full_name }) => ({ id, full_name }))} selectedSeller={selectedSellerId ?? 'todos'} />}
           <Link
             href="/clientes?novo=1"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A1829] hover:bg-[#232036] border border-[#1E1C2E] text-sm font-medium text-white transition"
@@ -187,6 +210,22 @@ export default async function DashboardHomePage() {
           </Link>
         </div>
       </div>
+
+      {canViewTeam && (
+        <section className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">
+          <div className="mb-5"><h2 className="text-base font-semibold text-white">Desempenho e Metas da Equipe</h2><p className="mt-1 text-xs text-[#94A3B8]">Resultados do mês atual por vendedor</p></div>
+          <div className="space-y-4">
+            {sellers.filter((seller) => !selectedSellerId || seller.id === selectedSellerId).map((seller) => {
+              const sellerRevenue = currentMonthSales.filter((sale) => sale.owner_id === seller.id).reduce((sum, sale) => sum + Number(sale.total_amount ?? 0), 0)
+              const goal = Number(currentGoals.find((item) => item.user_id === seller.id)?.target_amount ?? seller.default_monthly_goal ?? 50000)
+              const percent = goal ? Math.min(Math.round(sellerRevenue / goal * 100), 100) : 0
+              const sellerQuotes = openQuotes.filter((quote) => quote.owner_id === seller.id)
+              const commission = currentMonthSales.filter((sale) => sale.owner_id === seller.id).reduce((sum, sale) => sum + Number(sale.commission_amount ?? (Number(sale.total_amount ?? 0) * Number(seller.commission_rate ?? 5) / 100)), 0)
+              return <article key={seller.id} className="rounded-xl border border-[#1E1C2E] bg-[#0B0A10] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-medium text-white">{seller.full_name}</h3><p className="text-xs text-[#94A3B8]">Vendedor</p></div><div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-4"><span className="text-[#94A3B8]">Meta <b className="text-white">{formatCurrency(goal)}</b></span><span className="text-[#94A3B8]">Realizado <b className="text-white">{formatCurrency(sellerRevenue)}</b></span><span className="text-[#94A3B8]">Propostas <b className="text-white">{sellerQuotes.length}</b></span><span className="text-[#94A3B8]">Comissão estimada <b className="text-emerald-300">{formatCurrency(commission)}</b></span></div></div><div className="mt-3 flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#242137]"><div className="h-full rounded-full bg-[#7C3AED]" style={{ width: `${percent}%` }} /></div><span className="w-12 text-right text-xs text-white">{percent}%</span></div></article>
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Linha 1: 4 Cards de KPIs Clicáveis */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">

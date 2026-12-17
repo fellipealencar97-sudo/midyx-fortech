@@ -136,7 +136,7 @@ export function ClientsBoard({
     nextOwnerId: string | null
   ) {
     const target = clients.find((c) => c.id === clientId)
-    if (!target || target.owner_id === nextOwnerId) return
+    if (!canManagePortfolio || !target || target.owner_id === nextOwnerId) return
 
     setUpdatingOwnerId(clientId)
     const supabase = createClient()
@@ -177,6 +177,8 @@ export function ClientsBoard({
   }
 
   async function handleClaimClientToKanban(clientId: string) {
+    const target = clients.find((c) => c.id === clientId)
+    if (!target || (currentUser.role === 'vendedor' && target.owner_id)) return
     setUpdatingOwnerId(clientId)
     const supabase = createClient()
 
@@ -208,6 +210,7 @@ export function ClientsBoard({
   }
 
   async function handleRemoveClientFromKanban(clientId: string) {
+    if (!canManagePortfolio) return
     setUpdatingOwnerId(clientId)
     const supabase = createClient()
 
@@ -255,13 +258,13 @@ export function ClientsBoard({
   async function handleStageChange(clientId: string, newStage: KanbanStage) {
     const target = clients.find((c) => c.id === clientId)
     if (!target || target.kanban_stage === newStage) return
+    if (!canManagePortfolio && target.owner_id !== currentUser.id) return
 
     const previousStage = target.kanban_stage
     const previousOwner = target.owner_id
     // Preserva o responsável atual caso admin/gerente mova um card da equipe;
     // atribui ao usuário atual apenas se estiver sem responsável ou se for vendedor
-    const nextOwner =
-      canManagePortfolio && target.owner_id ? target.owner_id : currentUser.id
+    const nextOwner = target.owner_id
 
     setClients((prev) =>
       prev.map((c) =>
@@ -453,7 +456,7 @@ export function ClientsBoard({
                       return (
                         <div
                           key={client.id}
-                          draggable
+                          draggable={canManagePortfolio || client.owner_id === currentUser.id}
                           onDragStart={() => setDraggedClientId(client.id)}
                           onDragEnd={() => {
                             setDraggedClientId(null)
@@ -529,7 +532,7 @@ export function ClientsBoard({
                             </div>
                           )}
 
-                          {!isMine && (
+                          {!isMine && !client.owner_id && (
                             <button
                               type="button"
                               disabled={isUpdating}
@@ -543,6 +546,9 @@ export function ClientsBoard({
                               )}
                               <span>Puxar para meu Kanban</span>
                             </button>
+                          )}
+                          {!isMine && Boolean(client.owner_id) && !canManagePortfolio && (
+                            <span className="mt-3 block w-full py-1.5 px-2.5 rounded-lg border border-[#1E1C2E] text-center text-[11px] text-[#94A3B8] cursor-not-allowed">Carteira de {ownerName ?? 'outro vendedor'}</span>
                           )}
 
                           <div className="mt-3 pt-2.5 border-t border-[#1E1C2E] flex items-center justify-between text-[11px] text-[#94A3B8]">
@@ -677,10 +683,11 @@ export function ClientsBoard({
                         <td className="py-3.5 px-4">
                           <select
                             value={client.kanban_stage}
+                            disabled={!canManagePortfolio && !isMine}
                             onChange={(e) =>
                               handleStageChange(client.id, e.target.value as KanbanStage)
                             }
-                            className="h-8 px-2.5 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] text-xs text-white focus:outline-none focus:border-[#7C3AED]"
+                            className="h-8 px-2.5 rounded-lg bg-[#0B0A10] border border-[#1E1C2E] text-xs text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {KANBAN_STAGES.map((st) => (
                               <option key={st.key} value={st.key}>
@@ -690,7 +697,7 @@ export function ClientsBoard({
                           </select>
                         </td>
                         <td className="py-3.5 px-4">
-                          {isMine ? (
+                          {canManagePortfolio ? (
                             <button
                               type="button"
                               disabled={isUpdating}
@@ -707,7 +714,7 @@ export function ClientsBoard({
                               )}
                               <span>Tirar do Kanban</span>
                             </button>
-                          ) : (
+                          ) : !client.owner_id ? (
                             <button
                               type="button"
                               disabled={isUpdating}
@@ -721,7 +728,7 @@ export function ClientsBoard({
                               )}
                               <span>+ Adicionar ao Kanban</span>
                             </button>
-                          )}
+                          ) : <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 text-[#94A3B8]">Carteira de {ownerName ?? 'outro vendedor'}</span>}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-[#94A3B8]">
                           {formatShortDate(client.next_follow_up)}

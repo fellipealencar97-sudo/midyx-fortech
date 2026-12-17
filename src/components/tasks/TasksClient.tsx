@@ -51,6 +51,8 @@ export interface TaskItemRow {
   status: string
   notes: string | null
   completed_at: string | null
+  created_at?: string | null
+  assignee_name?: string | null
   client: TaskClientOption | null
 }
 
@@ -112,6 +114,7 @@ export function TasksClient({
     currentUserRole === 'admin' || currentUserRole === 'gerente'
 
   const [tasks, setTasks] = useState<TaskItemRow[]>(initialTasks)
+  const [selectedTask, setSelectedTask] = useState<TaskItemRow | null>(null)
   const [tab, setTab] = useState<
     'todas_pendentes' | 'atrasadas' | 'hoje' | 'concluidas'
   >('todas_pendentes')
@@ -151,6 +154,13 @@ export function TasksClient({
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  useEffect(() => {
+    if (!selectedTask) return
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setSelectedTask(null) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [selectedTask])
 
   const memberNameMap = useMemo(() => {
     const map = new Map<string, TeamMemberOption>()
@@ -422,7 +432,7 @@ export function TasksClient({
     setSaving(false)
   }
 
-  async function handleToggleComplete(task: TaskItemRow) {
+  async function handleToggleComplete(task: TaskItemRow): Promise<boolean> {
     const nextStatus = task.status === 'concluida' ? 'pendente' : 'concluida'
     const completedAt =
       nextStatus === 'concluida' ? new Date().toISOString() : null
@@ -455,7 +465,9 @@ export function TasksClient({
       }
 
       router.refresh()
+      return true
     }
+    return false
   }
 
   async function handleDeleteTask(taskId: string) {
@@ -926,14 +938,13 @@ export function TasksClient({
 
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link
-                        href={`/tarefas/${task.id}`}
+                      <button type="button" onClick={() => setSelectedTask(task)}
                         className={`text-sm font-semibold hover:text-[#A855F7] transition ${
                           isDone ? 'line-through text-[#94A3B8]' : 'text-white'
                         }`}
                       >
                         {task.title}
-                      </Link>
+                      </button>
 
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0B0A10] border border-[#1E1C2E] text-[11px] text-[#A855F7]">
                         <TypeIcon className="w-3 h-3" />
@@ -1019,6 +1030,15 @@ export function TasksClient({
               </div>
             )
           })}
+        </div>
+      )}
+      {selectedTask && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedTask(null) }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="task-dialog-title" className="w-full max-w-xl rounded-2xl border border-[#2A2740] bg-[#13121D] p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4"><div><h2 id="task-dialog-title" className="text-lg font-semibold text-white">{selectedTask.title}</h2><p className="mt-1 text-sm text-[#94A3B8]">{TASK_TYPE_MAP[selectedTask.task_type]?.label ?? selectedTask.task_type} · Prioridade {selectedTask.priority} · {selectedTask.status}</p></div><button type="button" aria-label="Fechar detalhes" onClick={() => setSelectedTask(null)} className="rounded-lg p-2 text-[#94A3B8] hover:bg-[#1A1829] hover:text-white"><X className="h-5 w-5" /></button></div>
+            <dl className="mt-5 space-y-3 text-sm"><div><dt className="text-[#94A3B8]">Agendada</dt><dd className="text-white">{new Date(selectedTask.due_date).toLocaleString('pt-BR')}</dd></div><div><dt className="text-[#94A3B8]">Responsável</dt><dd className="text-white">{selectedTask.assignee_name ?? memberNameMap.get(selectedTask.assigned_to ?? '')?.full_name ?? 'Não informado'}</dd></div><div><dt className="text-[#94A3B8]">Cliente</dt><dd>{selectedTask.client ? <Link href={`/clientes/${selectedTask.client.id}`} onClick={() => setSelectedTask(null)} className="text-[#C4B5FD] hover:text-white">{selectedTask.client.company_name}</Link> : <span className="text-white">Sem cliente vinculado</span>}</dd></div><div><dt className="text-[#94A3B8]">Observações</dt><dd className="whitespace-pre-wrap text-white">{selectedTask.notes || 'Sem observações.'}</dd></div><div><dt className="text-[#94A3B8]">Criada em</dt><dd className="text-white">{selectedTask.created_at ? new Date(selectedTask.created_at).toLocaleString('pt-BR') : 'Não informado'}</dd></div></dl>
+            <div className="mt-6 flex flex-wrap justify-end gap-2"><button type="button" onClick={async () => { const previousStatus = selectedTask.status; const success = await handleToggleComplete(selectedTask); if (success) setSelectedTask((prev) => prev ? { ...prev, status: previousStatus === 'concluida' ? 'pendente' : 'concluida', completed_at: previousStatus === 'concluida' ? null : new Date().toISOString() } : null) }} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white">{selectedTask.status === 'concluida' ? 'Reabrir tarefa' : 'Concluir tarefa'}</button><button type="button" onClick={() => { handleStartEdit(selectedTask); setSelectedTask(null) }} className="rounded-xl border border-[#37334D] px-4 py-2 text-sm text-white">Editar tarefa</button><button type="button" onClick={async () => { await handleDeleteTask(selectedTask.id); setSelectedTask(null) }} className="rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300">Excluir tarefa</button></div>
+          </section>
         </div>
       )}
     </div>

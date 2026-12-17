@@ -416,8 +416,16 @@ export function NewQuoteForm({
   async function syncClientStageAndTimeline(
     supabase: ReturnType<typeof createClient>,
     quoteNumber: number
-  ) {
+  ): Promise<boolean> {
     const clientUpdate: Record<string, string> = {}
+    const supabaseClient = createClient()
+    const { data: currentClient, error: clientReadError } = await supabaseClient
+      .from('clients').select('owner_id').eq('id', clientId).single()
+    if (clientReadError || !currentClient) {
+      setErrorMsg(`Não foi possível validar o responsável do cliente: ${clientReadError?.message ?? 'cliente não encontrado'}`)
+      return false
+    }
+    if (currentUser.role === 'vendedor' && currentClient.owner_id && currentClient.owner_id !== currentUser.id) return true
 
     if (currentUser.role === 'vendedor') {
       clientUpdate.owner_id = currentUser.id
@@ -428,7 +436,11 @@ export function NewQuoteForm({
     }
 
     if (Object.keys(clientUpdate).length > 0) {
-      await supabase.from('clients').update(clientUpdate).eq('id', clientId)
+      const { error } = await supabase.from('clients').update(clientUpdate).eq('id', clientId)
+      if (error) {
+        setErrorMsg(`Não foi possível atualizar o cliente: ${error.message}`)
+        return false
+      }
     }
 
     if (requiresCadenceSelection && selectedCadence) {
@@ -443,6 +455,7 @@ export function NewQuoteForm({
         description: `Cliente movido automaticamente de Prospecção para ${cadenceLabel} ao receber a proposta #ORC-${String(quoteNumber).padStart(4, '0')}.`,
       })
     }
+    return true
   }
 
   async function handleSubmit(targetStatus?: QuoteStatus) {
@@ -550,7 +563,10 @@ export function NewQuoteForm({
         return
       }
 
-      await syncClientStageAndTimeline(supabase, initialQuote.quote_number)
+      if (!(await syncClientStageAndTimeline(supabase, initialQuote.quote_number))) {
+        setSaving(false)
+        return
+      }
 
       await supabase.from('client_timeline').insert({
         client_id: clientId,
@@ -620,7 +636,10 @@ export function NewQuoteForm({
       return
     }
 
-    await syncClientStageAndTimeline(supabase, quoteData.quote_number)
+    if (!(await syncClientStageAndTimeline(supabase, quoteData.quote_number))) {
+      setSaving(false)
+      return
+    }
 
     await supabase.from('client_timeline').insert({
       client_id: clientId,

@@ -23,7 +23,7 @@ interface SidebarProps {
 
 const ROLE_LABELS: Record<UserProfile['role'], string> = {
   vendedor: 'Vendedor(a)',
-  gestor: 'Gestor(a) Comercial',
+  gerente: 'Gerente Comercial',
   admin: 'Administrador(a)',
 }
 
@@ -32,14 +32,14 @@ export function Sidebar({ profile }: SidebarProps) {
   const router = useRouter()
 
   const navItems = [
-    { label: 'Início', href: '/', icon: Home, roles: ['vendedor', 'gestor', 'admin'] },
-    { label: 'Clientes', href: '/clientes', icon: Users, roles: ['vendedor', 'gestor', 'admin'] },
-    { label: 'Propostas', href: '/propostas', icon: FileText, roles: ['vendedor', 'gestor', 'admin'] },
-    { label: 'Vendas', href: '/vendas', icon: ShoppingBag, roles: ['vendedor', 'gestor', 'admin'] },
-    { label: 'Catálogo', href: '/catalogo', icon: Package, roles: ['vendedor', 'gestor', 'admin'] },
-    { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, roles: ['vendedor', 'gestor', 'admin'] },
-    { label: 'Relatórios', href: '/relatorios', icon: BarChart3, roles: ['vendedor', 'gestor', 'admin'] },
-    { label: 'Configurações', href: '/configuracoes', icon: Settings, roles: ['gestor', 'admin'] },
+    { label: 'Início', href: '/', icon: Home, roles: ['vendedor', 'gerente', 'admin'] },
+    { label: 'Clientes', href: '/clientes', icon: Users, roles: ['vendedor', 'gerente', 'admin'] },
+    { label: 'Propostas', href: '/propostas', icon: FileText, roles: ['vendedor', 'gerente', 'admin'] },
+    { label: 'Vendas', href: '/vendas', icon: ShoppingBag, roles: ['vendedor', 'gerente', 'admin'] },
+    { label: 'Catálogo', href: '/catalogo', icon: Package, roles: ['vendedor', 'gerente', 'admin'] },
+    { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, roles: ['vendedor', 'gerente', 'admin'] },
+    { label: 'Relatórios', href: '/relatorios', icon: BarChart3, roles: ['vendedor', 'gerente', 'admin'] },
+    { label: 'Configurações', href: '/configuracoes', icon: Settings, roles: ['gerente', 'admin'] },
   ].filter((item) => item.roles.includes(profile.role))
 
   async function handleSignOut() {
@@ -100,12 +100,13 @@ export function Sidebar({ profile }: SidebarProps) {
       {/* Rodapé: Perfil + Sair */}
       <div className="p-4 border-t border-[#1E1C2E] bg-[#0F0E17]/60">
         <div className="flex items-center gap-3 px-2 py-2">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#7C3AED] to-[#6366F1] flex items-center justify-center text-xs font-bold text-white shrink-0">
-            {initials}
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#7C3AED] to-[#6366F1] flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">
+            {profile.avatar_url ? <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" /> : initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-white truncate">{profile.full_name}</p>
+            <Link href="/configuracoes?tab=perfil" className="text-sm font-medium text-white truncate hover:text-[#C4B5FD]">{profile.full_name}</Link>
             <p className="text-xs text-[#94A3B8] truncate">{ROLE_LABELS[profile.role]}</p>
+            <Link href="/configuracoes?tab=perfil" className="text-[11px] text-[#A78BFA] hover:text-white">Editar Perfil</Link>
           </div>
         </div>
 

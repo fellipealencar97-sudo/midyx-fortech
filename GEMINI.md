@@ -60,7 +60,7 @@
    - Visualiza e gerencia **apenas** sua própria carteira de empresas (`seller_id = auth.uid()`), contatos, históricos, orçamentos, pedidos, agenda e suas próprias comissões/metas.
    - **Permissão explícita:** Pode aprovar seus próprios orçamentos (`status = 'aprovado'`).
    - Não acessa gestão de usuários nem configurações globais.
-2. **`gestor`:**
+2. **`gerente`:**
    - Visualiza toda a equipe, empresas, funil, orçamentos, pedidos, comissões e relatórios gerais.
    - Pode **reatribuir** o vendedor responsável (`seller_id`) de qualquer empresa.
    - Pode registrar faturamento de pedidos e gerenciar metas mensais.
@@ -69,13 +69,12 @@
 
 ### 5.2 Kanban de Cadência & Clientes
 - A entidade que se move nas colunas do Kanban é a **Empresa (`companies`)**.
-- **6 Colunas Fixas (ordem obrigatória):**
+- **5 Colunas Fixas (ordem obrigatória):**
   1. `prospeccao` → **Prospecção**
-  2. `tentando_contato` → **Tentando contato**
-  3. `reativacao` → **Reativação**
-  4. `contato_mensal` → **Contato mensal** (calcula retorno sugerido em `+30 dias`)
-  5. `contato_trimestral` → **Contato trimestral** (calcula retorno sugerido em `+90 dias`)
-  6. `contato_semestral` → **Contato semestral** (calcula retorno sugerido em `+180 dias`)
+  2. `reativacao` → **Reativação**
+  3. `contato_mensal` → **Contato mensal** (calcula retorno sugerido em `+30 dias`)
+  4. `contato_trimestral` → **Contato trimestral** (calcula retorno sugerido em `+90 dias`)
+  5. `contato_semestral` → **Contato semestral** (calcula retorno sugerido em `+180 dias`)
 - **Regras da Empresa:**
   - `cnpj` deve ser validado (14 dígitos) e **único** no banco.
   - Segmentos: `metalurgicas`, `hospitais`, `funilarias`, `industrias`, `outros`.

@@ -43,6 +43,8 @@ export default async function TasksPage() {
       status,
       notes,
       completed_at,
+      created_at,
+      profiles:assigned_to(full_name),
       clients (
         id,
         company_name,
@@ -85,6 +87,8 @@ export default async function TasksPage() {
     status: t.status || 'pendente',
     notes: t.notes ?? null,
     completed_at: t.completed_at ?? null,
+    created_at: t.created_at ?? null,
+    assignee_name: Array.isArray(t.profiles) ? t.profiles[0]?.full_name ?? null : t.profiles?.full_name ?? null,
     client: Array.isArray(t.clients) ? t.clients[0] ?? null : t.clients ?? null,
   }))
 

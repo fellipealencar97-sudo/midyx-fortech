@@ -21,7 +21,7 @@ export default async function DashboardLayout({
     <div className="min-h-screen bg-[#0B0A10] text-[#F8FAFC] flex">
       <Sidebar profile={profile} />
       <div className="flex-1 pl-64 flex flex-col min-w-0">
-        <Topbar unreadNotificationsCount={count ?? 0} />
+        <Topbar profile={profile} unreadNotificationsCount={count ?? 0} />
         <main className="flex-1 p-8 max-w-[1600px] w-full mx-auto">
           {children}
         </main>

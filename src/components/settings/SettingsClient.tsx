@@ -69,6 +69,7 @@ interface SettingsClientProps {
   }
   initialCompanySettings: CompanySettingsRow
   initialTeam: TeamMemberRow[]
+  initialTab?: TabKey
 }
 
 type TabKey = 'empresa' | 'perfil' | 'equipe'
@@ -202,6 +203,7 @@ export function SettingsClient({
   currentUser,
   initialCompanySettings,
   initialTeam,
+  initialTab,
 }: SettingsClientProps) {
   const router = useRouter()
   const supabase = createClient()
@@ -210,9 +212,13 @@ export function SettingsClient({
   const canManageGoals = ['admin', 'gerente'].includes(currentUser.role)
   const canEditCompany = ['admin', 'gerente'].includes(currentUser.role)
 
-  const [activeTab, setActiveTab] = useState<TabKey>(
-    canEditCompany ? 'empresa' : 'perfil'
-  )
+  const [activeTab, setActiveTab] = useState<TabKey>(currentUser.role === 'vendedor' ? 'perfil' : initialTab ?? (canEditCompany ? 'empresa' : 'perfil'))
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab')
+    if (currentUser.role === 'vendedor') { setActiveTab('perfil'); return }
+    if (requested === 'empresa' || requested === 'perfil' || requested === 'equipe') setActiveTab(requested)
+  }, [currentUser.role])
 
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error'
@@ -272,9 +278,7 @@ export function SettingsClient({
       if (data.full_name) setProfileName(data.full_name)
       if (data.email) setProfileEmail(data.email)
       if (data.job_title) setProfileJobTitle(data.job_title)
-      if ('phone' in data && data.phone) {
-        setProfilePhone(formatPhoneMask(String(data.phone)))
-      }
+      if ('phone' in data) setProfilePhone(formatPhoneMask(String(data.phone ?? '')))
       if ('avatar_url' in data) {
         setProfileAvatarUrl(data.avatar_url ?? null)
       }
@@ -902,7 +906,7 @@ export function SettingsClient({
 
         {/* Navegação em Abas */}
         <div className="flex flex-wrap items-center gap-2 mt-6 pt-5 border-t border-[#1E1C2E]">
-          <button
+          {canEditCompany && <button
             type="button"
             onClick={() => {
               setActiveTab('empresa')
@@ -916,7 +920,7 @@ export function SettingsClient({
           >
             <Building2 className="w-4 h-4" />
             <span>Empresa & Propostas</span>
-          </button>
+          </button>}
 
           <button
             type="button"

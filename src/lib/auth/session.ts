@@ -20,18 +20,8 @@ export async function requireUserProfile(): Promise<UserProfile> {
     .single()
 
   if (error || !profile) {
-    // Fallback seguro caso o perfil ainda esteja sendo sincronizado
-    return {
-      id: user.id,
-      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuário MIDYX',
-      email: user.email || '',
-      role: 'vendedor',
-      job_title: 'Consultor(a) Comercial',
-      avatar_url: null,
-      commission_rate: 5,
-      default_monthly_goal: 50000,
-      active: true,
-    }
+    await supabase.auth.signOut()
+    redirect('/login?error=perfil_indisponivel')
   }
 
   if (!profile.active) {

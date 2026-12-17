@@ -177,6 +177,7 @@ export function ClientProfile360({
     .reduce((acc, s) => acc + Number(s.total_amount ?? 0), 0)
 
   async function handleStageChange(newStage: KanbanStage) {
+    if (currentUser.role === 'vendedor' && client.owner_id !== currentUser.id) return
     if (newStage === client.kanban_stage) return
     const previous = client.kanban_stage
     setClient((prev) => ({ ...prev, kanban_stage: newStage }))
@@ -444,6 +445,7 @@ export function ClientProfile360({
               </label>
               <select
                 value={client.kanban_stage}
+                disabled={currentUser.role === 'vendedor' && client.owner_id !== currentUser.id}
                 onChange={(e) => handleStageChange(e.target.value as KanbanStage)}
                 className="h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm font-medium text-white focus:outline-none focus:border-[#7C3AED]"
               >
@@ -453,6 +455,7 @@ export function ClientProfile360({
                   </option>
                 ))}
               </select>
+              {currentUser.role === 'vendedor' && client.owner_id !== currentUser.id && <p className="mt-1 text-[10px] text-[#94A3B8]">Apenas o responsável pode alterar a cadência.</p>}
             </div>
 
             <div className="px-4 py-2.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-right">

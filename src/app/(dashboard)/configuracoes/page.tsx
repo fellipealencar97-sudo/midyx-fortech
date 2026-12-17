@@ -8,13 +8,15 @@ import {
 
 export const dynamic = 'force-dynamic'
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const profile = await requireUserProfile()
   const supabase = await createClient()
   const canManageTeam = ['admin', 'gerente'].includes(profile.role)
 
+  const params = await searchParams
+  const initialTab = params.tab === 'perfil' ? 'perfil' : undefined
   const [{ data: companyData }, { data: teamData }] = await Promise.all([
-    supabase.from('company_settings').select('*').limit(1).maybeSingle(),
+    canManageTeam ? supabase.from('company_settings').select('*').limit(1).maybeSingle() : Promise.resolve({ data: null }),
     canManageTeam
       ? supabase
           .from('profiles')
@@ -77,9 +79,13 @@ export default async function SettingsPage() {
         full_name: profile.full_name,
         email: profile.email ?? '',
         role: profile.role,
+        job_title: profile.job_title,
+        phone: profile.phone,
+        avatar_url: profile.avatar_url,
       }}
       initialCompanySettings={initialCompanySettings}
       initialTeam={initialTeam}
+      initialTab={initialTab}
     />
   )
 }
