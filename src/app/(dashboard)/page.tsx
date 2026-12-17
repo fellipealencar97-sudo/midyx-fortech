@@ -20,6 +20,7 @@ import {
 } from '@/components/dashboard/SalesComparisonChart'
 import type { KanbanStage } from '@/types/database'
 import { SellerFilterSelect } from '@/components/dashboard/SellerFilterSelect'
+import { DailyTasksChecklist, type DailyTaskRow } from '@/components/dashboard/DailyTasksChecklist'
 
 const KANBAN_STAGE_META: { key: KanbanStage; label: string; color: string }[] = [
   { key: 'prospeccao', label: 'Prospecção', color: 'bg-slate-400' },
@@ -61,12 +62,15 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
     .select('id, kanban_stage, status, owner_id')
     .eq('status', 'ativo')
 
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const tomorrowStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
   let tasksQuery = supabase
     .from('tasks')
-    .select('id, title, due_date, priority, status, client_id, clients(company_name)')
-    .eq('status', 'pendente')
+    .select('id, title, due_date, task_type, priority, status, completed_at, client_id, assigned_to, profiles:assigned_to(full_name), clients(company_name)')
+    .gte('due_date', todayStart.toISOString())
+    .lt('due_date', tomorrowStart.toISOString())
     .order('due_date', { ascending: true })
-    .limit(5)
+    .limit(100)
 
   let goalsQuery = supabase
     .from('sales_goals')
@@ -102,6 +106,11 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
   const openQuotes = openQuotesData ?? []
   const activeClients = activeClientsData ?? []
   const pendingTasks = pendingTasksData ?? []
+  const dailyTasks: DailyTaskRow[] = pendingTasks.map((task: any) => {
+    const client = Array.isArray(task.clients) ? task.clients[0] : task.clients
+    const assignee = Array.isArray(task.profiles) ? task.profiles[0] : task.profiles
+    return { id: task.id, title: task.title, due_date: task.due_date, task_type: task.task_type ?? 'follow_up', priority: task.priority ?? 'media', status: task.status ?? 'pendente', completed_at: task.completed_at ?? null, client_id: task.client_id ?? null, assigned_to: task.assigned_to ?? null, client_name: client?.company_name ?? null, assignee_name: canViewTeam ? assignee?.full_name ?? null : null }
+  })
 
   // Métricas do mês atual
   const currentMonthSales = sales.filter((s) => s.closed_at >= startOfMonthISO)
@@ -210,6 +219,8 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
           </Link>
         </div>
       </div>
+
+      <DailyTasksChecklist initialTasks={dailyTasks} currentUserId={profile.id} />
 
       {canViewTeam && (
         <section className="rounded-2xl bg-[#13121D] border border-[#1E1C2E] p-6">

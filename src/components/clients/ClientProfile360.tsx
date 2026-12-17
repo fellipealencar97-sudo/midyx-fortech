@@ -28,6 +28,7 @@ import {
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency, formatShortDate } from '@/lib/utils/format'
 import { formatCNPJ, formatPhone } from '@/lib/utils/masks'
+import { TaskDateTimePicker } from '@/components/tasks/TaskDateTimePicker'
 import {
   KANBAN_STAGES,
   SEGMENT_LABELS,
@@ -77,6 +78,7 @@ interface ClientProfile360Props {
   quotes: ClientQuoteSummary[]
   sales: ClientSaleSummary[]
   currentUser: UserProfile
+  teamMembers: { id: string; full_name: string; role: string }[]
 }
 
 const EVENT_TYPE_META: Record<
@@ -122,6 +124,7 @@ export function ClientProfile360({
   quotes,
   sales,
   currentUser,
+  teamMembers,
 }: ClientProfile360Props) {
   const [client, setClient] = useState<ClientRecord>(initialClient)
   const [contacts, setContacts] = useState<ContactItem[]>(initialContacts)
@@ -151,6 +154,19 @@ export function ClientProfile360({
   )
   const [eventDescription, setEventDescription] = useState('')
   const [postingEvent, setPostingEvent] = useState(false)
+  const [activityMode, setActivityMode] = useState<'nota' | 'tarefa'>('nota')
+  const [taskTitle, setTaskTitle] = useState('')
+  const [taskDueDate, setTaskDueDate] = useState(() => {
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(10, 0, 0, 0)
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}T10:00`
+  })
+  const [taskType, setTaskType] = useState('follow_up')
+  const [taskPriority, setTaskPriority] = useState('media')
+  const [taskAssignee, setTaskAssignee] = useState(initialClient.owner_id || currentUser.id)
+  const [taskNotes, setTaskNotes] = useState('')
+  const [taskError, setTaskError] = useState('')
+  const canAssignTasks = currentUser.role === 'admin' || currentUser.role === 'gerente'
 
   // Estado para novo contato decisor
   const [showNewContact, setShowNewContact] = useState(false)
@@ -251,6 +267,31 @@ export function ClientProfile360({
 
   async function handleAddTimelineEvent(e: React.FormEvent) {
     e.preventDefault()
+    if (activityMode === 'tarefa') {
+      if (!taskTitle.trim()) { setTaskError('Informe o título da tarefa.'); return }
+      setPostingEvent(true); setTaskError('')
+      const supabase = createClient()
+      const dueDateISO = new Date(taskDueDate).toISOString()
+      const assignedTo = canAssignTasks ? taskAssignee : currentUser.id
+      const { data: task, error } = await supabase.from('tasks').insert({
+        client_id: client.id, assigned_to: assignedTo, title: taskTitle.trim(), task_type: taskType,
+        due_date: dueDateISO, priority: taskPriority, status: 'pendente', notes: taskNotes.trim() || null,
+      }).select('id').single()
+      if (error || !task) { setTaskError('Não foi possível agendar a tarefa.'); setPostingEvent(false); return }
+      const scheduled = new Date(dueDateISO).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+      const { data: timelineItem, error: timelineError } = await supabase.from('client_timeline').insert({
+        client_id: client.id, user_id: currentUser.id, event_type: 'tarefa',
+        description: `Tarefa agendada: ${taskTitle.trim()} — ${scheduled}`,
+      }).select('*, profiles:user_id(full_name)').single()
+      if (timelineError) {
+        setTaskError('A tarefa foi criada, mas não foi possível registrar na timeline.')
+      } else if (timelineItem) {
+        setTimeline((prev) => [timelineItem as TimelineItem, ...prev])
+        setTaskTitle(''); setTaskNotes(''); setActivityMode('nota')
+      }
+      setPostingEvent(false)
+      return
+    }
     if (!eventDescription.trim()) return
     setPostingEvent(true)
 
@@ -635,6 +676,10 @@ export function ClientProfile360({
 
             <form onSubmit={handleAddTimelineEvent} className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
+                {([{ key: 'nota', label: 'Anotação' }, { key: 'tarefa', label: 'Agendar Tarefa' }] as const).map((mode) => <button key={mode.key} type="button" onClick={() => setActivityMode(mode.key)} className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${activityMode === mode.key ? 'bg-[#7C3AED] text-white border-[#7C3AED]' : 'bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E]'}`}>{mode.label}</button>)}
+              </div>
+              {activityMode === 'nota' ? <>
+              <div className="flex flex-wrap items-center gap-2">
                 {[
                   { key: 'ligacao', label: 'Ligação' },
                   { key: 'visita', label: 'Visita Técnica' },
@@ -674,6 +719,15 @@ export function ClientProfile360({
                   <span>Registrar</span>
                 </button>
               </div>
+              </> : <div className="space-y-3 rounded-xl border border-[#1E1C2E] bg-[#0B0A10]/60 p-4">
+                <input required value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="Descrição / título da tarefa" className="h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3.5 text-sm text-white placeholder:text-slate-600" />
+                <div><label className="mb-1 block text-xs text-[#94A3B8]">Data e hora</label><TaskDateTimePicker value={taskDueDate} onChange={setTaskDueDate} disabled={postingEvent} /></div>
+                <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs text-[#94A3B8]">Canal / Tipo<select value={taskType} onChange={(e) => setTaskType(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{[['follow_up','Follow-up'],['whatsapp','WhatsApp'],['ligacao','Ligação'],['email','E-mail'],['reuniao','Reunião']].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label><label className="text-xs text-[#94A3B8]">Prioridade<select value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white"><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label></div>
+                {canAssignTasks && <label className="block text-xs text-[#94A3B8]">Responsável<select value={taskAssignee} onChange={(e) => setTaskAssignee(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{teamMembers.map((member) => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}</select></label>}
+                <textarea value={taskNotes} onChange={(e) => setTaskNotes(e.target.value)} rows={2} placeholder="Observações opcionais" className="w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600" />
+                {taskError && <p role="alert" className="text-xs text-red-300">{taskError}</p>}
+                <button type="submit" disabled={postingEvent || !taskTitle.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 text-xs font-medium text-white disabled:opacity-50"><Calendar className="h-3.5 w-3.5" />Agendar tarefa</button>
+              </div>}
             </form>
 
             {/* Histórico Cronológico */}

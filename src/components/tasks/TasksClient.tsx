@@ -25,6 +25,7 @@ import {
   User,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { TaskDateTimePicker } from '@/components/tasks/TaskDateTimePicker'
 
 export interface TaskClientOption {
   id: string
@@ -710,13 +711,7 @@ export function TasksClient({
               <label className="block text-xs text-[#94A3B8] mb-1">
                 Data e Hora *
               </label>
-              <input
-                type="datetime-local"
-                required
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white"
-              />
+              <TaskDateTimePicker value={dueDate} onChange={setDueDate} disabled={saving} />
             </div>
 
             <div className="md:col-span-4">

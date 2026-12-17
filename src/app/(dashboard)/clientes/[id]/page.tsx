@@ -18,6 +18,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
   const { id } = await params
   const profile = await requireUserProfile()
   const supabase = await createClient()
+  const canAssignTasks = profile.role === 'admin' || profile.role === 'gerente'
 
   const [
     { data: clientData, error: clientError },
@@ -25,6 +26,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
     { data: timelineData },
     { data: quotesData },
     { data: salesData },
+    { data: teamData },
   ] = await Promise.all([
     supabase
       .from('clients')
@@ -51,6 +53,9 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
       .select('id, sale_number, status, total_amount, closed_at')
       .eq('client_id', id)
       .order('closed_at', { ascending: false }),
+    canAssignTasks
+      ? supabase.from('profiles').select('id, full_name, role').eq('active', true).order('full_name')
+      : Promise.resolve({ data: [] }),
   ])
 
   if (clientError || !clientData) {
@@ -65,6 +70,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
       quotes={(quotesData ?? []) as ClientQuoteSummary[]}
       sales={(salesData ?? []) as ClientSaleSummary[]}
       currentUser={profile}
+      teamMembers={(teamData ?? []) as { id: string; full_name: string; role: string }[]}
     />
   )
 }
