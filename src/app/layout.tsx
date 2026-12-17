@@ -11,8 +11,8 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'MIDYX — Gestão Inteligente | FILTRAMAX',
-  description: 'CRM Comercial e Gestão de Vendas — FILTRAMAX Filtros Industriais & Cabines de Pintura',
+  title: 'MIDYX — Gestão Inteligente | FORTECH',
+  description: 'CRM Comercial e Gestão de Vendas — FORTECH Filtros Industriais & Cabines de Pintura',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',

@@ -122,7 +122,7 @@ export function NewClientModal({
             <div>
               <h2 className="text-base font-semibold text-white">Cadastrar Novo Cliente</h2>
               <p className="text-xs text-[#94A3B8]">
-                Adicione uma empresa à carteira comercial FILTRAMAX
+                Adicione uma empresa à carteira comercial Fortech
               </p>
             </div>
           </div>

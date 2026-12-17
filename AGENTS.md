@@ -1,6 +1,6 @@
 # AGENTS.md — Instruções para Codex (Projeto MIDYX)
 Leia obrigatoriamente o arquivo `GEMINI.md` na raiz deste repositório antes de analisar, planejar ou alterar qualquer código.
-Siga rigorosamente a metodologia `ANALISAR → PLANEJAR → APROVAR → IMPLEMENTAR → TESTAR → EXPLICAR`, o idioma `pt-BR`, a paleta Dark Mode (`#0B0A10` / `#7C3AED`) e as regras de negócio da FILTRAMAX descritas no `GEMINI.md`.
+Siga rigorosamente a metodologia `ANALISAR → PLANEJAR → APROVAR → IMPLEMENTAR → TESTAR → EXPLICAR`, o idioma `pt-BR`, a paleta Dark Mode (`#0B0A10` / `#7C3AED`) e as regras de negócio da FORTECH descritas no `GEMINI.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

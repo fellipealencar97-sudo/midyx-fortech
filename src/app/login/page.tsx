@@ -80,7 +80,7 @@ export default function LoginPage() {
             </h1>
             <p className="text-sm text-[#94A3B8] mt-1">
               Acesse sua conta para continuar •{' '}
-              <span className="text-slate-300 font-medium">FILTRAMAX</span>
+              <span className="text-slate-300 font-medium">FORTECH</span>
             </p>
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function LoginPage() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="nome@filtramax.com.br"
+                placeholder="nome@fortech.com.br"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#0B0A10] border border-[#1E1C2E] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#7C3AED] focus:ring-1 focus:ring-[#7C3AED] transition"

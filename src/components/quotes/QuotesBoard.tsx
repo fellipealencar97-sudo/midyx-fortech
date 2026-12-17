@@ -158,7 +158,7 @@ export function QuotesBoard({ initialQuotes, currentUser, initialClientId = null
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Propostas Comerciais</h1>
           <p className="text-sm text-[#94A3B8] mt-0.5">
-            Orçamentos técnicos FILTRAMAX • {filteredQuotes.length}{' '}
+            Orçamentos técnicos FORTECH • {filteredQuotes.length}{' '}
             {filteredQuotes.length === 1 ? 'proposta' : 'propostas'}
           </p>
         </div>

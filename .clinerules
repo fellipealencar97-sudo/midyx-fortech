@@ -1,4 +1,4 @@
-# Regras do Projeto MIDYX (FILTRAMAX)
+# Regras do Projeto MIDYX (FORTECH)
 1. Antes de modificar qualquer arquivo, leia `GEMINI.md` na raiz do projeto para consultar o schema do Supabase, paleta de cores e regras de negócio.
 2. Idioma obrigatório: Português do Brasil (pt-BR) em toda a interface, mensagens e comentários.
 3. Stack: Next.js (App Router), TypeScript strict, Tailwind CSS, shadcn/ui e Supabase.

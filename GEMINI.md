@@ -2,7 +2,7 @@
 
 ## 1. IDENTIDADE DO PROJETO E DO CLIENTE
 - **Produto (Software):** MIDYX — Gestão Inteligente
-- **Cliente Operacional:** FILTRAMAX — Filtros Industriais & Cabines de Pintura
+- **Cliente Operacional:** FORTECH — Filtros Industriais & Cabines de Pintura
 - **Segmento:** Venda de filtros industriais e serviços de manutenção para cabines de pintura, hospitais, metalúrgicas, funilarias e indústrias.
 - **Plataforma Alvo:** Exclusivo para **Desktop** (computador), com suporte a **PWA** (`manifest.json` + `service-worker.js`) configurado na reta final da Fase 1 para instalação como aplicativo nativo no computador.
 
@@ -22,7 +22,7 @@
 - **Framework:** Next.js (App Router) + React + TypeScript (strict mode)
 - **Estilização & UI:** Tailwind CSS + shadcn/ui + Lucide React (ícones)
 - **Gráficos:** Recharts (para o gráfico de vendas dos últimos 6 meses e relatórios)
-- **Geração de PDF:** `@react-pdf/renderer` ou geração client-side limpa com layout vetorial/timbrado FILTRAMAX
+- **Geração de PDF:** `@react-pdf/renderer` ou geração client-side limpa com layout vetorial/timbrado FORTECH
 - **Backend & Banco de Dados:** Supabase (PostgreSQL, Auth, Storage, Row Level Security - RLS)
 - **Hospedagem:** Vercel (100% compatível com tiers gratuitos iniciais)
 
@@ -48,8 +48,8 @@
   - **Sidebar fixa à esquerda:** Logo MIDYX, links (`Início`, `Clientes`, `Vendas`, `Propostas`, `Tarefas`, `Relatórios`, `Configurações` — respeitando RBAC), card do usuário logado (nome + cargo) e botão `Sair`.
   - **Topbar:** Busca global (`Buscar clientes, propostas, tarefas...`), sino de notificações com contador de não lidas e data atual por extenso.
   - **Dashboard (`Início`):** 4 KPIs principais (`Clientes ativos`, `Vendas do mês`, `Propostas`, `Atividades`), gráfico `Vendas nos últimos 6 meses`, widget `Próximas atividades`, `Funil de Oportunidades`, `Últimas ações` e card de progresso da `Meta Mensal`.
-- **Exceção de Tema — PDF Timbrado FILTRAMAX:**
-  - Os PDFs de orçamento/proposta devem usar **fundo branco (`#FFFFFF`)**, texto escuro de alto contraste e cabeçalho institucional com o logotipo oficial da **FILTRAMAX** (azul petróleo/industrial).
+- **Exceção de Tema — PDF Timbrado FORTECH:**
+  - Os PDFs de orçamento/proposta devem usar **fundo branco (`#FFFFFF`)**, texto escuro de alto contraste e cabeçalho institucional com o logotipo oficial da **FORTECH** (azul petróleo/industrial).
 
 ---
 
@@ -94,7 +94,7 @@
   - Campos técnicos obrigatórios/específicos: `evaluated_equipment` (Equipamento avaliado), `technical_responsible` (Técnico/Vendedor) e `installation_notes` (Observações de instalação).
   - Status: `rascunho`, `enviado`, `aprovado`, `recusado`.
   - **Orçamentos sem retorno:** Qualquer orçamento com `status = 'enviado'` há mais de `X` dias (configurável em `system_settings.quote_no_response_days`, padrão `5` dias) é destacado automaticamente.
-  - **PDF Padrão FILTRAMAX:** Logo FILTRAMAX, dados completos da empresa/equipamento, tabela de itens, condições comerciais, bloco **Termo de Aceite** (data e assinatura) e cláusulas padrão (*Garantia, Execução, Normas de Segurança NRs e Prazo de Entrega*).
+  - **PDF Padrão FORTECH:** Logo FORTECH, dados completos da empresa/equipamento, tabela de itens, condições comerciais, bloco **Termo de Aceite** (data e assinatura) e cláusulas padrão (*Garantia, Execução, Normas de Segurança NRs e Prazo de Entrega*).
 
 ### 5.4 Pedidos, Faturamento, Metas e Comissões
 - **Conversão 1-Clique:** Orçamento com status `aprovado` é convertido via RPC `convert_quote_to_order` em Pedido (`orders`) com status `aguardando_faturamento` (entra na previsão de vendas).

@@ -494,7 +494,7 @@ export function ReportsClient({
 
     const link = document.createElement('a')
     link.href = url
-    link.setAttribute('download', `relatorio-vendas-filtramax-${period}.csv`)
+    link.setAttribute('download', `relatorio-vendas-fortech-${period}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -517,7 +517,7 @@ export function ReportsClient({
           </h1>
           <p className="text-sm text-[#94A3B8] mt-1">
             {isManagerOrAdmin
-              ? 'Análise consolidada de faturamento, conversão de propostas e ranking da equipe FILTRAMAX.'
+              ? 'Análise consolidada de faturamento, conversão de propostas e ranking da equipe FORTECH.'
               : 'Acompanhe seus resultados, ticket médio, taxa de conversão e comissões por período.'}
           </p>
         </div>

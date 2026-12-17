@@ -554,13 +554,13 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
       </div>
 
       {/* =================================================================== */}
-      {/* FOLHA TIMBRADA OFICIAL FILTRAMAX (EXIBIDA APENAS AO GERAR PDF)      */}
+      {/* FOLHA TIMBRADA OFICIAL FORTECH (EXIBIDA APENAS AO GERAR PDF)      */}
       {/* =================================================================== */}
       <div
         id="printable-quote"
         className="hidden print:block bg-white text-slate-900 p-0"
       >
-        {/* Cabeçalho Corporativo FILTRAMAX */}
+        {/* Cabeçalho Corporativo FORTECH */}
         <div className="flex items-start justify-between gap-6 pb-8 border-b-2 border-slate-900">
           <div>
             <div className="inline-flex items-center gap-2.5">
@@ -569,7 +569,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
               </div>
               <div>
                 <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
-                  FILTRAMAX
+                  FORTECH
                 </h2>
                 <p className="text-[11px] font-medium uppercase tracking-widest text-slate-600 dark:text-slate-600 dark:text-slate-400">
                   Filtros Industriais & Cabines de Pintura
@@ -733,7 +733,7 @@ export function QuoteDetailView({ initialQuote, items }: QuoteDetailViewProps) {
         {/* Assinatura / Rodapé */}
         <div className="mt-14 pt-6 border-t border-slate-200 flex items-center justify-between gap-4 text-[11px] text-slate-600 dark:text-slate-600 dark:text-slate-400">
           <p>
-            FILTRAMAX • Documento gerado eletronicamente via MIDYX CRM
+            FORTECH • Documento gerado eletronicamente via MIDYX CRM
           </p>
           <p>
             De acordo: ________________________________________

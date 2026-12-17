@@ -252,7 +252,7 @@ export default async function DashboardHomePage({ searchParams }: { searchParams
           <p className="text-sm text-[#94A3B8] mt-1">
             {isVendedor
               ? 'Acompanhe sua carteira comercial, cadências de contato e metas do mês.'
-              : 'Visão consolidada da operação comercial FILTRAMAX em tempo real.'}
+              : 'Visão consolidada da operação comercial FORTECH em tempo real.'}
           </p>
         </div>
 

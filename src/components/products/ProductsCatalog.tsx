@@ -203,7 +203,7 @@ export function ProductsCatalog({
             Catálogo de Produtos e Serviços
           </h1>
           <p className="text-sm text-[#94A3B8] mt-0.5">
-            Linha técnica e serviços FILTRAMAX • {filteredProducts.length}{' '}
+            Linha técnica e serviços Fortech • {filteredProducts.length}{' '}
             {filteredProducts.length === 1 ? 'item listado' : 'itens listados'}
           </p>
         </div>

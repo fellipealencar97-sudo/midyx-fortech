@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'MIDYX — Gestão Inteligente',
     short_name: 'MIDYX',
-    description: 'CRM Comercial e Gestão de Vendas — FILTRAMAX',
+    description: 'CRM Comercial e Gestão de Vendas — FORTECH',
     start_url: '/',
     scope: '/',
     display: 'standalone',

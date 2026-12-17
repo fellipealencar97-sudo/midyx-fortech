@@ -74,7 +74,7 @@ export function Sidebar({ profile, isOpen, onClose }: SidebarProps) {
             <MidyxLogo size="md" />
           </Link>
           <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#7C3AED]/15 text-[#A855F7] border border-[#7C3AED]/30">
-            Filtramax
+            Fortech
           </span>
           <button type="button" onClick={onClose} aria-label="Fechar menu" className="p-2 rounded-lg text-[#94A3B8] hover:bg-[#1A1829] lg:hidden"><X className="w-5 h-5" /></button>
         </div>

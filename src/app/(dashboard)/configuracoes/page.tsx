@@ -27,7 +27,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   const initialCompanySettings: CompanySettingsRow = {
     id: companyData?.id ?? null,
-    company_name: companyData?.company_name ?? 'FILTRAMAX',
+    company_name: companyData?.company_name ?? 'FORTECH',
     legal_name: companyData?.legal_name ?? '',
     cnpj: companyData?.cnpj ?? '',
     state_registration: companyData?.state_registration ?? '',

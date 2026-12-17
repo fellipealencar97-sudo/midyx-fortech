@@ -412,7 +412,7 @@ export function SettingsClient({
     setFeedback(null)
 
     const payload = {
-      company_name: company.company_name.trim() || 'FILTRAMAX',
+      company_name: company.company_name.trim() || 'FORTECH',
       legal_name: company.legal_name.trim() || null,
       cnpj: company.cnpj.trim() || null,
       state_registration: company.state_registration.trim() || null,
@@ -899,7 +899,7 @@ export function SettingsClient({
         <div className="border-l-4 border-[#7C3AED] pl-4">
           <h1 className="text-2xl font-bold text-white">Configurações</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
-            Parâmetros institucionais da FILTRAMAX, padrões de propostas, perfil
+            Parâmetros institucionais da FORTECH, padrões de propostas, perfil
             e gestão da equipe comercial.
           </p>
         </div>
@@ -1017,7 +1017,7 @@ export function SettingsClient({
                   onChange={(e) =>
                     setCompany({ ...company, legal_name: e.target.value })
                   }
-                  placeholder="Ex: Filtramax Filtros Industriais Ltda"
+                  placeholder="Ex: Fortech Filtros Industriais Ltda"
                   className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
@@ -1093,7 +1093,7 @@ export function SettingsClient({
                   onChange={(e) =>
                     setCompany({ ...company, email: e.target.value })
                   }
-                  placeholder="comercial@filtramax.com.br"
+                  placeholder="comercial@fortech.com.br"
                   className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED] disabled:opacity-60"
                 />
               </div>
@@ -1629,7 +1629,7 @@ export function SettingsClient({
                           email: e.target.value,
                         })
                       }
-                      placeholder="carlos@filtramax.com.br"
+                      placeholder="carlos@fortech.com.br"
                       className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0A10] border border-[#1E1C2E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#7C3AED]"
                     />
                   </div>

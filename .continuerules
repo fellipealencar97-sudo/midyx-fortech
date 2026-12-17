@@ -1,2 +1,2 @@
-# Regras do Projeto MIDYX (FILTRAMAX)
+# Regras do Projeto MIDYX (FORTECH)
 Consulte sempre o arquivo `GEMINI.md` na raiz do repositório como fonte única de verdade para arquitetura, banco de dados Supabase, RBAC (`vendedor`, `gestor`, `admin`), regras de negócio e design system Dark Mode do MIDYX. Responda sempre em Português do Brasil (pt-BR).

@@ -108,7 +108,7 @@ export function SplashScreen() {
         >
           <h1 className="text-3xl font-semibold tracking-[0.24em]">MIDYX</h1>
           <p className="mt-2 text-xs font-medium tracking-[0.16em] text-slate-500 dark:text-[#94A3B8]">
-            Gestão Inteligente • FILTRAMAX
+            Gestão Inteligente • FORTECH
           </p>
         </div>
 
