@@ -24,6 +24,9 @@ import {
   Briefcase,
   Loader2,
   Pencil,
+  Mail as MailIcon,
+  Video,
+  StickyNote,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency, formatShortDate } from '@/lib/utils/format'
@@ -149,7 +152,7 @@ export function ClientProfile360({
   })
 
   // Estado para novo registro na timeline
-  const [eventType, setEventType] = useState<'nota' | 'ligacao' | 'visita'>(
+  const [eventType, setEventType] = useState<'nota' | 'ligacao' | 'visita' | 'whatsapp' | 'email' | 'reuniao'>(
     'ligacao'
   )
   const [eventDescription, setEventDescription] = useState('')
@@ -675,34 +678,36 @@ export function ClientProfile360({
             </h2>
 
             <form onSubmit={handleAddTimelineEvent} className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {([{ key: 'nota', label: 'Anotação' }, { key: 'tarefa', label: 'Agendar Tarefa' }] as const).map((mode) => <button key={mode.key} type="button" onClick={() => setActivityMode(mode.key)} className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${activityMode === mode.key ? 'bg-[#7C3AED] text-white border-[#7C3AED]' : 'bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E]'}`}>{mode.label}</button>)}
+              <div className="flex items-center gap-2 rounded-xl border border-[#1E1C2E] bg-[#0B0A10] p-1">
+                {([{ key: 'nota', label: 'Registrar Interação' }, { key: 'tarefa', label: 'Agendar Tarefa' }] as const).map((mode) => <button key={mode.key} type="button" onClick={() => setActivityMode(mode.key)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium border transition ${activityMode === mode.key ? 'bg-[#7C3AED] text-white border-[#7C3AED]' : 'bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E]'}`}>{mode.label}</button>)}
               </div>
               {activityMode === 'nota' ? <>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                 {[
-                  { key: 'ligacao', label: 'Ligação' },
-                  { key: 'visita', label: 'Visita Técnica' },
-                  { key: 'nota', label: 'Anotação Interna' },
+                  { key: 'ligacao', label: 'Ligação', icon: PhoneCall },
+                  { key: 'whatsapp', label: 'WhatsApp', icon: MessageSquare },
+                  { key: 'email', label: 'E-mail', icon: MailIcon },
+                  { key: 'reuniao', label: 'Reunião', icon: Video },
+                  { key: 'nota', label: 'Anotação', icon: StickyNote },
                 ].map((opt) => (
                   <button
                     key={opt.key}
                     type="button"
                     onClick={() =>
-                      setEventType(opt.key as 'nota' | 'ligacao' | 'visita')
+                      setEventType(opt.key as 'nota' | 'ligacao' | 'visita' | 'whatsapp' | 'email' | 'reuniao')
                     }
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                    className={`inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-medium border transition cursor-pointer ${
                       eventType === opt.key
                         ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
                         : 'bg-[#0B0A10] text-[#94A3B8] border-[#1E1C2E] hover:text-white'
                     }`}
                   >
-                    {opt.label}
+                    <opt.icon className="h-3.5 w-3.5 shrink-0" />{opt.label}
                   </button>
                 ))}
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   value={eventDescription}
@@ -722,11 +727,10 @@ export function ClientProfile360({
               </> : <div className="space-y-3 rounded-xl border border-[#1E1C2E] bg-[#0B0A10]/60 p-4">
                 <input required value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="Descrição / título da tarefa" className="h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3.5 text-sm text-white placeholder:text-slate-600" />
                 <div><label className="mb-1 block text-xs text-[#94A3B8]">Data e hora</label><TaskDateTimePicker value={taskDueDate} onChange={setTaskDueDate} disabled={postingEvent} /></div>
-                <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs text-[#94A3B8]">Canal / Tipo<select value={taskType} onChange={(e) => setTaskType(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{[['follow_up','Follow-up'],['whatsapp','WhatsApp'],['ligacao','Ligação'],['email','E-mail'],['reuniao','Reunião']].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label><label className="text-xs text-[#94A3B8]">Prioridade<select value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white"><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label></div>
-                {canAssignTasks && <label className="block text-xs text-[#94A3B8]">Responsável<select value={taskAssignee} onChange={(e) => setTaskAssignee(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{teamMembers.map((member) => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}</select></label>}
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><label className="text-xs text-[#94A3B8]">Canal / Tipo<select value={taskType} onChange={(e) => setTaskType(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{[['follow_up','Follow-up'],['whatsapp','WhatsApp'],['ligacao','Ligação'],['email','E-mail'],['reuniao','Reunião']].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label><label className="text-xs text-[#94A3B8]">Prioridade<select value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white"><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label>{canAssignTasks && <label className="block text-xs text-[#94A3B8]">Responsável<select value={taskAssignee} onChange={(e) => setTaskAssignee(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3 text-sm text-white">{teamMembers.map((member) => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}</select></label>}</div>
                 <textarea value={taskNotes} onChange={(e) => setTaskNotes(e.target.value)} rows={2} placeholder="Observações opcionais" className="w-full rounded-xl border border-[#1E1C2E] bg-[#0B0A10] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600" />
                 {taskError && <p role="alert" className="text-xs text-red-300">{taskError}</p>}
-                <button type="submit" disabled={postingEvent || !taskTitle.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 text-xs font-medium text-white disabled:opacity-50"><Calendar className="h-3.5 w-3.5" />Agendar tarefa</button>
+                <div className="flex justify-end border-t border-[#1E1C2E] pt-3"><button type="submit" disabled={postingEvent || !taskTitle.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 text-xs font-medium text-white disabled:opacity-50"><Calendar className="h-3.5 w-3.5" />Agendar tarefa</button></div>
               </div>}
             </form>
 

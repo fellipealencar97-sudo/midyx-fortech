@@ -4,13 +4,15 @@ import { ClientsBoard } from '@/components/clients/ClientsBoard'
 import type { ClientRecord } from '@/types/client'
 
 interface ClientesPageProps {
-  searchParams: Promise<{ q?: string; novo?: string }>
+  searchParams: Promise<{ q?: string; novo?: string; vendedor?: string }>
 }
 
 export default async function ClientesPage({ searchParams }: ClientesPageProps) {
   const profile = await requireUserProfile()
   const supabase = await createClient()
   const params = await searchParams
+  const canViewTeam = profile.role === 'admin' || profile.role === 'gerente'
+  const selectedSellerId = canViewTeam && params.vendedor && params.vendedor !== 'todos' ? params.vendedor : null
 
   const clientsQuery = supabase
     .from('clients')
@@ -23,13 +25,22 @@ export default async function ClientesPage({ searchParams }: ClientesPageProps) 
     .select('client_id')
     .in('status', ['rascunho', 'enviada'])
 
+  let pendingTasksQuery = supabase.from('tasks').select('client_id').eq('status', 'pendente').not('client_id', 'is', null)
+  if (profile.role === 'vendedor') pendingTasksQuery = pendingTasksQuery.eq('assigned_to', profile.id)
+  else if (selectedSellerId) pendingTasksQuery = pendingTasksQuery.eq('assigned_to', selectedSellerId)
+
+  if (profile.role === 'vendedor') clientsQuery.eq('owner_id', profile.id)
+  else if (selectedSellerId) clientsQuery.eq('owner_id', selectedSellerId)
+
   const [
     { data: clientsData },
     { data: openQuotesData },
+    { data: pendingTasksData },
     { data: sellersData },
   ] = await Promise.all([
     clientsQuery,
     openQuotesQuery,
+    pendingTasksQuery,
     profile.role !== 'vendedor'
       ? supabase
           .from('profiles')
@@ -62,6 +73,7 @@ export default async function ClientesPage({ searchParams }: ClientesPageProps) 
       sellers={sellersData ?? []}
       initialSearch={params.q ?? ''}
       openNewOnMount={params.novo === '1'}
+      pendingTaskClientIds={(pendingTasksData ?? []).map((task) => task.client_id).filter((id): id is string => Boolean(id))}
     />
   )
 }

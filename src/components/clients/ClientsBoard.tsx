@@ -46,6 +46,7 @@ interface ClientsBoardProps {
   sellers: SellerOption[]
   initialSearch?: string
   openNewOnMount?: boolean
+  pendingTaskClientIds: string[]
 }
 
 const ROLE_SHORT_LABELS: Record<UserRole, string> = {
@@ -60,6 +61,7 @@ export function ClientsBoard({
   sellers,
   initialSearch = '',
   openNewOnMount = false,
+  pendingTaskClientIds,
 }: ClientsBoardProps) {
   const router = useRouter()
   const [clients, setClients] = useState<ClientRecord[]>(initialClients)
@@ -67,6 +69,7 @@ export function ClientsBoard({
   const [search, setSearch] = useState(initialSearch)
   const [segmentFilter, setSegmentFilter] = useState<string>('todos')
   const [ownerFilter, setOwnerFilter] = useState<string>('todos')
+  const [withoutScheduledTask, setWithoutScheduledTask] = useState(false)
   const [isNewModalOpen, setIsNewModalOpen] = useState(openNewOnMount)
   const [draggedClientId, setDraggedClientId] = useState<string | null>(null)
   const [dragOverStage, setDragOverStage] = useState<KanbanStage | null>(null)
@@ -81,6 +84,7 @@ export function ClientsBoard({
       const matchesSegment =
         segmentFilter === 'todos' || c.segment === segmentFilter
       if (!matchesSegment) return false
+      if (withoutScheduledTask && pendingTaskClientIds.includes(c.id)) return false
 
       if (canManagePortfolio && ownerFilter !== 'todos') {
         if (ownerFilter === 'sem_responsavel') {
@@ -99,7 +103,7 @@ export function ClientsBoard({
         (c.city && c.city.toLowerCase().includes(term))
       )
     })
-  }, [clients, search, segmentFilter, canManagePortfolio, ownerFilter])
+  }, [clients, search, segmentFilter, canManagePortfolio, ownerFilter, withoutScheduledTask, pendingTaskClientIds])
 
   // No Kanban:
   // - Se gerente/admin selecionou um responsável no filtro, mostra o Kanban daquele responsável
@@ -393,6 +397,7 @@ export function ClientsBoard({
             ))}
           </select>
         )}
+        <button type="button" aria-pressed={withoutScheduledTask} onClick={() => setWithoutScheduledTask((value) => !value)} className={`h-10 rounded-xl border px-3.5 text-sm transition ${withoutScheduledTask ? 'border-[#7C3AED] bg-[#7C3AED]/20 text-white' : 'border-[#1E1C2E] bg-[#0B0A10] text-[#94A3B8] hover:text-white'}`}>Sem tarefa agendada</button>
       </div>
 
       {/* VISÃO KANBAN (5 COLUNAS AJUSTADAS À TELA) */}
